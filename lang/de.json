@@ -2165,5 +2165,11 @@
  "Acostado: el dibujo del rayo va hacia la derecha y el editor lo gira. De pie: ya lo dibujaste vertical (de arriba hacia abajo) y se usa tal cual. Automático: si el dibujo es más alto que ancho, está de pie.": "Liegend: die Zeichnung des Strahls zeigt nach rechts und der Editor dreht sie. Stehend: du hast ihn schon senkrecht gezeichnet (von oben nach unten) und er wird so benutzt. Automatisch: ist die Zeichnung höher als breit, ist sie stehend.",
  "Automático (según su forma)": "Automatisch (nach seiner Form)",
  "Acostado (hacia la derecha): se gira": "Liegend (nach rechts): wird gedreht",
- "De pie (vertical): no se gira": "Stehend (senkrecht): wird nicht gedreht"
+ "De pie (vertical): no se gira": "Stehend (senkrecht): wird nicht gedreht",
+ "Apagado: es un personaje clásico (quítale el tick arriba para tener súper).": "Aus: es ist ein klassischer Charakter (oben das Häkchen entfernen, um Super zu haben).",
+ "Como los personajes de antes, que no tenían súper. Los súper y remates que ya hiciste se quedan guardados pero no salen en el juego (tampoco los súper que el personaje ya traía), y la barra de poder se queda vacía, así que tampoco salen las versiones EX ni lo que gasta barra. Quítale el tick para volver a tenerlos.": "Wie die Charaktere von früher, die keine Super hatten. Die Super und Finisher, die du schon gemacht hast, bleiben gespeichert, kommen im Spiel aber nicht heraus (auch nicht die Super, die der Charakter schon hatte), und die Energieleiste bleibt leer, also kommen auch die EX-Versionen und alles, was Leiste kostet, nicht heraus. Häkchen entfernen, um sie zurückzuhaben.",
+ "Es un personaje clásico: no tiene súper.": "Es ist ein klassischer Charakter: er hat keinen Super.",
+ "Personaje clásico: sin barra de poder": "Klassischer Charakter: ohne Energieleiste",
+ "🕹 Personaje clásico (sin súper, sin remates y sin barra de poder)": "🕹 Klassischer Charakter (ohne Super, ohne Finisher und ohne Energieleiste)",
+ "🚫 No sale: personaje clásico": "🚫 Kommt nicht heraus: klassischer Charakter"
 }

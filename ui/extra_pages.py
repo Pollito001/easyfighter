@@ -95,6 +95,10 @@ class AIPage(Page):
         on = self.on.isChecked()
         for w in (self.aggr, self.combos, self.supers, self.moves_box):
             w.setEnabled(on)
+        # personaje clásico: no tiene súper
+        classic = bool(self.sm.cfg.get("classic"))
+        self.supers.setEnabled(on and not classic)
+        self.supers.setToolTip(tr('Es un personaje clásico: no tiene súper.') if classic else "")
 
     def on_change(self, *_a):
         self.update_label()
@@ -115,7 +119,8 @@ class AIPage(Page):
             if it.widget() is not None:
                 it.widget().deleteLater()
         moves = [(i, sp) for i, sp in enumerate(self.sm.cfg.get("specials", []))
-                 if sp.get("type") != "converted" and sp.get("kind") != "ender"]
+                 if sp.get("type") != "converted" and sp.get("kind") != "ender"
+                 and not sg.classic_off(self.sm.cfg, sp)]
         if not moves:
             g.addWidget(muted(tr('Todavía no tienes especiales ni súper (página «🔥 Especiales y súper»).')), 0, 0, 1, 2)
             return
@@ -268,7 +273,7 @@ class FinishPage(Page):
         for sp in sm.cfg.get("specials", []):
             name = sp.get("name") or "?"
             typ = sp.get("type", "proj")
-            if typ == "converted":
+            if typ == "converted" or sg.classic_off(sm.cfg, sp):
                 continue
             if not sg._frames(sp):
                 add("error", tr('«{0}» no tiene animación (no sale en el juego).').format(name), sm.specials_page, sp)
@@ -489,7 +494,7 @@ class FinishPage(Page):
                  tr('Botones: x y z = puños (débil, medio, fuerte) · a b c = patadas · s = Start'), ""]
         sp_lines = []
         for sp in cfg.get("specials", []):
-            if sp.get("type") == "converted" or not sg._frames(sp):
+            if sp.get("type") == "converted" or not sg._frames(sp) or sg.classic_off(cfg, sp):
                 continue
             fam = dict((k, b) for k, _t, b in sg.FAMILIES).get(sp.get("family", "punch"), ["x", "y", "z"])
             btn = "/".join(fam)

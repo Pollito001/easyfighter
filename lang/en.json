@@ -2165,5 +2165,11 @@
  "Acostado: el dibujo del rayo va hacia la derecha y el editor lo gira. De pie: ya lo dibujaste vertical (de arriba hacia abajo) y se usa tal cual. Automático: si el dibujo es más alto que ancho, está de pie.": "Lying down: the beam drawing goes to the right and the editor rotates it. Standing: you already drew it vertical (top to bottom) and it's used as is. Automatic: if the drawing is taller than wide, it's standing.",
  "Automático (según su forma)": "Automatic (by its shape)",
  "Acostado (hacia la derecha): se gira": "Lying down (to the right): gets rotated",
- "De pie (vertical): no se gira": "Standing (vertical): not rotated"
+ "De pie (vertical): no se gira": "Standing (vertical): not rotated",
+ "Apagado: es un personaje clásico (quítale el tick arriba para tener súper).": "Off: it's a classic character (untick the box above to have supers).",
+ "Como los personajes de antes, que no tenían súper. Los súper y remates que ya hiciste se quedan guardados pero no salen en el juego (tampoco los súper que el personaje ya traía), y la barra de poder se queda vacía, así que tampoco salen las versiones EX ni lo que gasta barra. Quítale el tick para volver a tenerlos.": "Like the characters of old, which had no supers. The supers and enders you already made stay saved but don't come out in the game (neither do the supers the character already had), and the power bar stays empty, so the EX versions and anything that spends bar don't come out either. Untick it to have them back.",
+ "Es un personaje clásico: no tiene súper.": "It's a classic character: it has no super.",
+ "Personaje clásico: sin barra de poder": "Classic character: no power bar",
+ "🕹 Personaje clásico (sin súper, sin remates y sin barra de poder)": "🕹 Classic character (no supers, no enders and no power bar)",
+ "🚫 No sale: personaje clásico": "🚫 Doesn't come out: classic character"
 }

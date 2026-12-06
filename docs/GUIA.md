@@ -89,6 +89,9 @@ sonido, a quién le pega.
 
 **🔥 Agregar especial**, **⚡ Agregar súper** o **💥 Agregar remate**. Cada uno tiene pestañas:
 
+> 🕹 ¿Quieres un personaje clásico, como los de antes, sin súper? Marca **«Personaje clásico»** arriba de los
+> botones: no salen súper ni remates, y la barra de poder se queda vacía.
+
 - **Datos:** nombre, **comando** (↓↘→, →↓↘, cargar…, o crea uno tuyo con 🎮), botón, **qué hace**
   (proyectil, golpe en el lugar, embestida, gancho, agarre, contraataque…), daño y su voz.
 - **Animación:** la animación y en qué cuadro pega (o lanza el proyectil).

@@ -88,6 +88,9 @@ boxes, sound, who it can hit.
 
 **🔥 Add special**, **⚡ Add super** or **💥 Add ender**. Each one has tabs:
 
+> 🕹 Want a classic character, like the old ones, with no supers? Tick **«Classic character»** above the
+> buttons: no supers or enders come out, and the power bar stays empty.
+
 - **Data:** name, **command** (↓↘→, →↓↘, charge…, or make your own with 🎮), button, **what it does**
   (projectile, hit in place, rush, uppercut, special throw, counter…), damage and its voice.
 - **Animation:** the animation and which frame hits (or throws the projectile).

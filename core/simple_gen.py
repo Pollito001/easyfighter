@@ -1081,6 +1081,12 @@ KI_GRACE = 20                 # ticks de margen para seguir el combo justo despu
 AD_CANCEL_JOIN = " || @@AUTODOBLES@@"
 
 
+def classic_off(cfg, sp):
+    """Personaje clásico (sin súper, remates ni barra de poder): este súper / remate no se genera.
+    Se queda guardado en el proyecto por si se vuelve a apagar lo clásico."""
+    return bool((cfg or {}).get("classic")) and sp.get("kind") in ("super", "ender")
+
+
 def sp_versions(sp):
     """Versiones que tiene un especial, súper o remate: 0 débil, 1 medio, 2 fuerte, 3 EX (solo especiales).
     El remate de un especial («Remate de») sale solo con el botón fuerte."""
@@ -1866,6 +1872,9 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
     smain = {}
     for idx, sp in enumerate(specials):
         conv = sp.get("type") == "converted"
+        if classic_off(cfg, sp):
+            sp["_n"] = None              # personaje clásico: los súper y remates no salen
+            continue
         if not conv and not _frames(sp):
             continue
         super_ = sp.get("kind") == "super"
@@ -2929,7 +2938,15 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             ent_off.append("\n".join([
                 f"[State -1, SM: {_lbl(label)} ({tr('apagado')})]", "type = ChangeState",
                 f"trigger1 = StateNo = [{states}]", f"value = {back}"] + (["ctrl = 1"] if back == "0" else [])) + "\n")
-    off_orig = sorted({int(x) for x in cfg.get("orig_off", [])})
+    off_set = {int(x) for x in cfg.get("orig_off", [])}
+    if cfg.get("classic"):
+        # personaje clásico: tampoco salen los súper que el personaje ya traía, y la barra de poder se queda
+        # vacía (así tampoco salen las versiones EX ni lo que gasta barra)
+        off_set |= {int(x) for x in cfg.get("classic_orig", [])}
+        ent_off.append("\n".join([
+            f"[State -1, SM: {tr('Personaje clásico: sin barra de poder')}]", "type = PowerSet",
+            "trigger1 = power > 0", "value = 0", "ignorehitpause = 1"]) + "\n")
+    off_orig = sorted(off_set)
     if off_orig:
         ent_off.append("\n".join([
             f"[State -1, SM: {tr('Movimientos del personaje apagados')}]", "type = ChangeState",
@@ -2993,7 +3010,8 @@ def ai_entries(cfg, specials, norm, k, tr=lambda s: s):
     by = ai.get("moves") or {}
     for idx, sp in enumerate(specials):
         n = sp.get("state")
-        if n is None or sp.get("type") == "converted" or sp.get("kind") == "ender" or not _frames(sp):
+        if n is None or sp.get("type") == "converted" or sp.get("kind") == "ender" or not _frames(sp) or \
+                classic_off(cfg, sp):
             continue
         r = by.get(sp.get("uid") or str(idx), "auto")
         r = ai_auto_range(sp) if r == "auto" else r

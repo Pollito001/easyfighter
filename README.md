@@ -32,7 +32,8 @@ Fighter Factory, but designed so that **anyone** can make a character:
 - 🧸 **Simple mode:** a slot for each animation (standing, walking, attacks, specials…). Add your images or a
   sprite sheet and the editor builds the animations, the hitboxes and all the code.
 - 🔥 **Specials and supers** with commands (↓↘→, →↓↘, charge…): projectiles, uppercuts, rushes, throws,
-  counters and enders.
+  counters and enders. Or a **🕹 classic character**, like the old ones: no supers, no enders and no power bar
+  (what you already made stays saved in case you turn them back on).
 - 🔗 **Combos** in the style of Street Fighter, Marvel, Guilty Gear or **Killer Instinct** (auto-doubles,
   enders and combo breakers).
 - 🎨 **Alternate colors** with one click per part (skin, clothes, hair…), 🔊 **voices** in WAV, OGG or MP3, and

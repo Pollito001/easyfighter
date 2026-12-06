@@ -11,7 +11,7 @@ from PyQt6.QtCore import QObject, QRectF, QSize, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QTextCursor
 from PyQt6.QtWidgets import (
     QTabWidget, QApplication, QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QMessageBox,
+    QFrame, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QMessageBox,
     QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QSplitter, QToolButton, QVBoxLayout, QWidget,
 )
 
@@ -1677,7 +1677,17 @@ class SpecialCard(QFrame):
             parts.append(tr('⚠ falta la animación'))
         elif sp.get("type", "proj") == "proj" and not sg._frames(sp.get("proj") or {}):
             parts.append(tr('⚠ falta el proyectil'))
+        off = sg.classic_off(self.sm.cfg, sp)
+        if off:
+            parts.insert(0, tr('🚫 No sale: personaje clásico'))
         self.summary.setText("  ·  ".join(parts))
+        # apagado por «personaje clásico»: se ve desteñido (se queda guardado por si se vuelve a prender)
+        if off and self.graphicsEffect() is None:
+            eff = QGraphicsOpacityEffect(self)
+            eff.setOpacity(0.5)
+            self.setGraphicsEffect(eff)
+        elif not off and self.graphicsEffect() is not None:
+            self.setGraphicsEffect(None)
         keys = sg._frames(sp)
         pm = self.sm.pixmap(*keys[0]) if keys else None
         if pm is not None:
@@ -1994,13 +2004,21 @@ class SpecialsPage(Page):
             'Movimientos con comando, como una bola de fuego (↓↘→ + puño). Elige qué hace, pon la animación de '
             'tu personaje (y la del proyectil si lanza uno) y listo. Se pueden hacer cancelando un golpe '
             'normal que conectó.'))
+        self.classic = QCheckBox(tr('🕹 Personaje clásico (sin súper, sin remates y sin barra de poder)'))
+        self.classic.setToolTip(tr(
+            'Como los personajes de antes, que no tenían súper. Los súper y remates que ya hiciste se quedan '
+            'guardados pero no salen en el juego (tampoco los súper que el personaje ya traía), y la barra de '
+            'poder se queda vacía, así que tampoco salen las versiones EX ni lo que gasta barra. Quítale el '
+            'tick para volver a tenerlos.'))
+        self.classic.toggled.connect(self.set_classic)
+        self.lay.addWidget(self.classic)
         row = QHBoxLayout()
         add = QPushButton(tr('🔥 Agregar especial'))
         add.setObjectName("primary")
         add.clicked.connect(lambda: self.add("special"))
-        add2 = QPushButton(tr('⚡ Agregar súper'))
+        self.add_super = add2 = QPushButton(tr('⚡ Agregar súper'))
         add2.clicked.connect(lambda: self.add("super"))
-        add3 = QPushButton(tr('💥 Agregar remate'))
+        self.add_ender = add3 = QPushButton(tr('💥 Agregar remate'))
         add3.setToolTip(tr('Ender: el golpe que cierra un combo de autodobles (pestaña «🔗 Combos»).'))
         add3.clicked.connect(lambda: self.add("ender"))
         row.addWidget(add)
@@ -2062,6 +2080,34 @@ class SpecialsPage(Page):
             self.cards.append(c)
         self.empty.setVisible(not self.cards)
         self.bind_originals()
+        self.classic.blockSignals(True)
+        self.classic.setChecked(bool(cfg.get("classic")))
+        self.classic.blockSignals(False)
+        self.show_classic()
+
+    def show_classic(self):
+        on = bool(self.sm.cfg.get("classic"))
+        off_tip = tr('Apagado: es un personaje clásico (quítale el tick arriba para tener súper).')
+        self.add_super.setEnabled(not on)
+        self.add_ender.setEnabled(not on)
+        self.add_super.setToolTip(off_tip if on else "")
+        self.add_ender.setToolTip(off_tip if on else
+                                  tr('Ender: el golpe que cierra un combo de autodobles (pestaña «🔗 Combos»).'))
+        if on:
+            # los súper que el personaje ya traía en su código tampoco salen
+            self.sm.cfg["classic_orig"] = sorted({f.state for f in self.sm.originals() if f.kind == "super"})
+        for c in self.cards:
+            c.refresh_head()
+
+    def set_classic(self, on):
+        if not self.sm.main.project:
+            return
+        self.sm.cfg["classic"] = bool(on)
+        self.show_classic()
+        self.sm.moves_changed()
+        page = getattr(self.sm, "ai_page", None)
+        if page is not None and hasattr(page, "bind"):
+            page.bind(self.sm.cfg)
 
     def bind_originals(self):
         for c in self.orig_cards:

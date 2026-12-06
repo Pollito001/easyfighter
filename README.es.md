@@ -32,7 +32,8 @@ Fighter Factory, pero pensado para que **cualquiera** pueda hacer un personaje:
 - 🧸 **Modo simple:** casillas para cada animación (parado, caminar, golpes, especiales…). Pones tus imágenes
   o una hoja de sprites y el editor arma las animaciones, las cajas de golpe y todo el código.
 - 🔥 **Especiales y súper** con comandos (↓↘→, →↓↘, cargar…): proyectiles, ganchos, embestidas, agarres,
-  contraataques y remates.
+  contraataques y remates. O un **🕹 personaje clásico**, como los de antes: sin súper, sin remates y sin
+  barra de poder (lo que ya hiciste se queda guardado por si lo vuelves a prender).
 - 🔗 **Combos** al estilo Street Fighter, Marvel, Guilty Gear o **Killer Instinct** (autodobles, remates y
   combo breaker).
 - 🎨 **Colores alternativos** con un clic por parte (piel, ropa, pelo…), 🔊 **voces** en WAV, OGG o MP3 y

@@ -2165,5 +2165,11 @@
  "Acostado: el dibujo del rayo va hacia la derecha y el editor lo gira. De pie: ya lo dibujaste vertical (de arriba hacia abajo) y se usa tal cual. Automático: si el dibujo es más alto que ancho, está de pie.": "Sdraiato: il disegno del raggio va verso destra e l'editor lo ruota. In piedi: l'hai già disegnato in verticale (dall'alto in basso) e si usa così. Automatico: se il disegno è più alto che largo, è in piedi.",
  "Automático (según su forma)": "Automatico (in base alla forma)",
  "Acostado (hacia la derecha): se gira": "Sdraiato (verso destra): viene ruotato",
- "De pie (vertical): no se gira": "In piedi (verticale): non viene ruotato"
+ "De pie (vertical): no se gira": "In piedi (verticale): non viene ruotato",
+ "Apagado: es un personaje clásico (quítale el tick arriba para tener súper).": "Spento: è un personaggio classico (togli la spunta sopra per avere le super).",
+ "Como los personajes de antes, que no tenían súper. Los súper y remates que ya hiciste se quedan guardados pero no salen en el juego (tampoco los súper que el personaje ya traía), y la barra de poder se queda vacía, así que tampoco salen las versiones EX ni lo que gasta barra. Quítale el tick para volver a tenerlos.": "Come i personaggi di una volta, che non avevano super. Le super e i finali che hai già fatto restano salvati ma non escono nel gioco (nemmeno le super che il personaggio aveva già), e la barra di potere resta vuota, quindi non escono neanche le versioni EX né ciò che consuma barra. Togli la spunta per riaverli.",
+ "Es un personaje clásico: no tiene súper.": "È un personaggio classico: non ha super.",
+ "Personaje clásico: sin barra de poder": "Personaggio classico: senza barra di potere",
+ "🕹 Personaje clásico (sin súper, sin remates y sin barra de poder)": "🕹 Personaggio classico (senza super, senza finali e senza barra di potere)",
+ "🚫 No sale: personaje clásico": "🚫 Non esce: personaggio classico"
 }

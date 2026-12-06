@@ -2165,5 +2165,11 @@
  "Acostado: el dibujo del rayo va hacia la derecha y el editor lo gira. De pie: ya lo dibujaste vertical (de arriba hacia abajo) y se usa tal cual. Automático: si el dibujo es más alto que ancho, está de pie.": "Couché : le dessin du rayon va vers la droite et l'éditeur le fait pivoter. Debout : vous l'avez déjà dessiné à la verticale (de haut en bas) et il est utilisé tel quel. Automatique : si le dessin est plus haut que large, il est debout.",
  "Automático (según su forma)": "Automatique (selon sa forme)",
  "Acostado (hacia la derecha): se gira": "Couché (vers la droite) : pivoté",
- "De pie (vertical): no se gira": "Debout (vertical) : pas pivoté"
+ "De pie (vertical): no se gira": "Debout (vertical) : pas pivoté",
+ "Apagado: es un personaje clásico (quítale el tick arriba para tener súper).": "Désactivé : c'est un personnage classique (décochez la case au-dessus pour avoir des supers).",
+ "Como los personajes de antes, que no tenían súper. Los súper y remates que ya hiciste se quedan guardados pero no salen en el juego (tampoco los súper que el personaje ya traía), y la barra de poder se queda vacía, así que tampoco salen las versiones EX ni lo que gasta barra. Quítale el tick para volver a tenerlos.": "Comme les personnages d'autrefois, qui n'avaient pas de super. Les supers et finishers que vous avez déjà faits restent enregistrés mais ne sortent pas dans le jeu (pas plus que les supers que le personnage avait déjà), et la barre de puissance reste vide, donc les versions EX et tout ce qui dépense de la barre ne sortent pas non plus. Décochez pour les retrouver.",
+ "Es un personaje clásico: no tiene súper.": "C'est un personnage classique : il n'a pas de super.",
+ "Personaje clásico: sin barra de poder": "Personnage classique : sans barre de puissance",
+ "🕹 Personaje clásico (sin súper, sin remates y sin barra de poder)": "🕹 Personnage classique (sans super, sans finishers et sans barre de puissance)",
+ "🚫 No sale: personaje clásico": "🚫 Ne sort pas : personnage classique"
 }
