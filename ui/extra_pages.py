@@ -119,7 +119,7 @@ class AIPage(Page):
             if it.widget() is not None:
                 it.widget().deleteLater()
         moves = [(i, sp) for i, sp in enumerate(self.sm.cfg.get("specials", []))
-                 if sp.get("type") != "converted" and sp.get("kind") != "ender"
+                 if sp.get("type") != "converted" and sp.get("kind") not in ("ender", "fatality")
                  and not sg.classic_off(self.sm.cfg, sp)]
         if not moves:
             g.addWidget(muted(tr('Todavía no tienes especiales ni súper (página «🔥 Especiales y súper»).')), 0, 0, 1, 2)
@@ -505,7 +505,9 @@ class FinishPage(Page):
                 extra = "  (" + tr('{0} barra(s)').format(int(sg.spec(sp, "power_cost"))) + ")"
             elif sp.get("kind") == "ender":
                 extra = "  (" + tr('remate: después de un autodoble') + ")"
-            icon = {"super": "⚡", "ender": "💥"}.get(sp.get("kind"), "🔥")
+            elif sp.get("kind") == "fatality":
+                extra = "  (" + tr('remate final: con el rival mareado al final de la pelea') + ")"
+            icon = {"super": "⚡", "ender": "💥", "fatality": "💀"}.get(sp.get("kind"), "🔥")
             sp_lines.append(f"{icon} {sp.get('name') or '?'}: {m}{extra}")
         if sp_lines:
             lines += [tr('Especiales y súper:')] + sp_lines + [""]

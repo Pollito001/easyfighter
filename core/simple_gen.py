@@ -143,6 +143,9 @@ MOTIONS = [
     ("CHGU", "Cargar ↓ y luego ↑ + botón", "~30$D, U, {b}"),
     ("QCF2", "↓↘→↓↘→ + botón", "~D, DF, F, D, DF, F, {b}"),
     ("QCB2", "↓↙←↓↙← + botón", "~D, DB, B, D, DB, B, {b}"),
+    ("FFD", "→→↓ + botón", "~F, F, D, {b}"),
+    ("BBF", "←←→ + botón", "~B, B, F, {b}"),
+    ("DFB", "↓→← + botón", "~D, F, B, {b}"),
 ]
 MOTION_CMD = {k: c for k, _t, c in MOTIONS}
 SPECIAL_TYPES = [
@@ -154,8 +157,18 @@ SPECIAL_TYPES = [
     ("helper", "Llama a un ayudante (entra y pega)"),
     ("counter", "Contraataque (atrapa el golpe del rival)"),
     ("none", "Sin golpe (solo movimiento o efectos)"),
+    ("stomp", "Salta fuera de la pantalla y cae encima del rival"),
+    ("wrap", "Sale por un lado de la pantalla y aparece por el otro"),
     ("converted", "Del personaje (convertido)"),
 ]
+# lo que le pasa al rival además del golpe
+ONHIT = [("none", "Nada más"), ("freeze", "Lo congela (se queda quieto y azul)"), ("pull", "Lo trae hacia ti"),
+         ("dizzy", "Lo deja mareado"), ("drain", "Le roba vida (tú te curas)")]
+# remate final (fatality): cómo termina el rival y desde dónde se puede hacer
+FATAL_STYLES = [("fall", "Cae derrotado"), ("launch", "Sale volando lejos"), ("burn", "Se quema"),
+                ("ice", "Se congela"), ("shock", "Lo electrocuta")]
+FATAL_RANGES = [("near", "De cerca"), ("mid", "A media distancia"), ("far", "De lejos"),
+                ("any", "Desde cualquier distancia")]
 LAUNCH_MODES = [("no", "No"), ("last", "Sí, con el último golpe"), ("all", "Sí, con cada golpe")]
 BEAM_FX = [("none", "Ninguno"), ("blink", "Parpadeo"), ("pulse", "Pulso (electricidad)"), ("wobble", "Temblor")]
 BEAM_ENDS = [("axis", "Se achica hacia su eje"), ("center", "Se cierra hacia el centro (de los dos lados)"),
@@ -222,6 +235,8 @@ SPECIAL_PRESETS = [
 SUPER_PRESET = dict(name="Súper", kind="super", motion="QCF2", family="punch", type="proj", damage=220)
 # remate (Ender): sale después de un autodoble, tumba al rival y cierra el combo
 ENDER_PRESET = dict(name="Remate", kind="ender", motion="HCF", family="punch", type="hit", damage=90)
+# remate final (fatality): al final de la pelea, con el rival mareado
+FATALITY_PRESET = dict(name="Remate final", kind="fatality", motion="FFD", family="punch", type="hit", damage=999)
 
 # voces: clave → (título, grupo, número donde se guarda si se importa)
 VOICES = [
@@ -710,13 +725,13 @@ SPECIAL_FIELDS = [
     ("hits", 'Golpes', int, 1, 30, "hitting", 'Cuántas veces pega (el daño total se reparte entre los golpes).'),
     ("hit_gap", 'Ticks entre golpes', int, 1, 60, "hitting", 'Cada cuántos ticks vuelve a pegar (60 ticks = 1 segundo).'),
     ("pause", 'Pausa al pegar (ticks)', int, 0, 60, "hitting", 'Cuánto se congelan los dos al pegar.'),
-    ("push", 'Empuje', float, 0, 30, "hitting", 'Cuánto empuja al rival hacia atrás.'),
-    ("guard_pct", 'Daño si se cubre (%)', int, 0, 100, "hitting", 'Parte del daño que le quita aunque se cubra.'),
-    ("launch", 'Lo tumba / lo lanza', ("choice", LAUNCH_MODES), 0, 0, "hitting",
+    ("push", 'Empuje', float, 0, 30, "hitting2", 'Cuánto empuja al rival hacia atrás.'),
+    ("guard_pct", 'Daño si se cubre (%)', int, 0, 100, "hitting2", 'Parte del daño que le quita aunque se cubra.'),
+    ("launch", 'Lo tumba / lo lanza', ("choice", LAUNCH_MODES), 0, 0, "hitting2",
      'El rival sale volando y cae al suelo. «Con el último golpe»: los golpes de antes lo dejan aturdido de pie '
      'y el último lo manda a volar (lo normal en un súper de varios golpes).'),
-    ("height", 'Cómo se cubre', "height", 0, 0, "hitting", 'De pie, agachado, solo de pie (desde arriba) o no se puede cubrir.'),
-    ("wall_bounce", 'Rebota en la pared', bool, 0, 1, "hitting",
+    ("height", 'Cómo se cubre', "height", 0, 0, "hitting2", 'De pie, agachado, solo de pie (desde arriba) o no se puede cubrir.'),
+    ("wall_bounce", 'Rebota en la pared', bool, 0, 1, "hitting2",
      'Cuando lo tumba / lo lanza, el rival sale disparado hacia atrás, rebota contra la orilla de la pantalla y '
      'cae. Sirve para seguir el combo. Solo si «Lo tumba / lo lanza» no está en «No».'),
     ("juggle", 'Puntos de combo (juggle)', int, 0, 30, "all", 'Cuánto «gasta» para pegarle a alguien que va por el aire.'),
@@ -793,6 +808,29 @@ SPECIAL_FIELDS = [
     ("proj_ay", 'Caída', float, -5, 5, "projfly", 'Negativo = cae como una granada.'),
     ("ex_cost", 'Poder de la versión EX', int, 0, 3000, "special", 'Cuánta barra gasta la versión EX (dos botones juntos). 1000 = 1 barra.'),
     ("counter_window", 'Ventana del contraataque (ticks)', int, 1, 120, "counter", 'Cuánto tiempo puede atrapar el golpe del rival.'),
+    ("onhit", 'Al pegar, además', ("choice", ONHIT), 0, 0, "onhit",
+     'Lo congela: se queda quieto (y azul) un rato, aunque esté en el aire. Lo trae hacia ti: lo arrastra hasta '
+     'tu lado y lo deja aturdido un momento (como un arpón). Lo deja mareado: se queda tambaleándose sin poder '
+     'hacer nada. Le roba vida: te curas una parte del daño. Si le pegas mientras está congelado o mareado, se '
+     'suelta.'),
+    ("onhit_time", 'Cuánto dura (ticks)', int, 10, 600, "onhit_t",
+     'Cuánto se queda congelado o mareado (60 ticks = 1 segundo).'),
+    ("onhit_drain", 'Vida que te robas (%)', int, 5, 200, "onhit_d", 'Qué parte del daño te cura.'),
+    ("stomp_up", 'Fuerza del salto', float, 4, 40, "stomp", 'Qué tan rápido sube hasta salir de la pantalla.'),
+    ("stomp_wait", 'Tiempo fuera de la pantalla (ticks)', int, 0, 300,
+     "stomp", 'Cuánto tarda en caer después de salir por arriba.'),
+    ("stomp_fall", 'Velocidad de la caída', float, 4, 40, "stomp", 'Qué tan rápido cae encima del rival.'),
+    ("stomp_aim", 'Cae encima del rival', bool, 0, 1, "stomp",
+     'Cae justo donde está el rival. Si lo quitas, cae donde saltó.'),
+    ("wrap_speed", 'Velocidad', float, 2, 40, "wrap", 'Qué tan rápido corre para salir de la pantalla.'),
+    ("wrap_back", 'Sale por detrás', bool, 0, 1, "wrap",
+     'Sale corriendo hacia atrás, aparece por el otro lado de la pantalla y le pega al rival por la espalda. '
+     'Si lo quitas, sale hacia adelante (atravesando al rival) y regresa por detrás de ti.'),
+    ("fatal_range", 'Desde dónde se hace', ("choice", FATAL_RANGES), 0, 0, "fatality",
+     'Qué tan cerca del rival tienes que estar para que salga (como en Mortal Kombat).'),
+    ("fatal_style", 'Cómo termina el rival', ("choice", FATAL_STYLES), 0, 0, "fatality",
+     'Lo que le pasa al rival con el remate final.'),
+    ("fatal_dark", 'Oscurecer el escenario', bool, 0, 1, "fatality", 'El fondo se oscurece mientras haces el remate.'),
     ("grab_range", 'Alcance del agarre', int, 5, 200, "grab", 'Qué tan cerca tiene que estar el rival.'),
 ]
 def opens_autodouble(sp):
@@ -838,7 +876,7 @@ def spec(sp, key):
     if key == "proj_vel" and sp.get("proj_speed") is not None:
         return (7.0 if super_ else 5.0) * float(sp["proj_speed"]) / 100.0
     return {"hits": 1, "hit_gap": 6, "pause": 14 if super_ else 12, "push": 4.5, "guard_pct": 12,
-            "launch": typ == "rise" or super_, "height": "high", "juggle": 4, "invuln": 4 if typ == "rise" else 0,
+            "launch": typ == "rise" or super_, "height": "overhead" if typ == "stomp" else "high", "juggle": 4, "invuln": 4 if typ == "rise" else 0,
             "proj_hits_life": 0, "dash_speed": 6.5, "rise_x": 1.8, "rise_y": 8.5, "rise_frame": 1, "rise_speed": 100, "power_gain": 40, "power_cost": 1,
             "superpause": 30, "darken": True, "cancel": True, "proj_vel": 7.0 if super_ else 5.0,
             "use_where": "ground", "cancel_specials": True, "proj_vy": 0.0, "proj_ax": 0.0, "proj_ay": 0.0,
@@ -847,8 +885,11 @@ def spec(sp, key):
             "beam_len": 0, "beam_grow": 10, "beam_fx": "pulse", "beam_fx_rate": 3, "beam_end": "axis",
             "beam_preset": "classic", "beam_hit_mode": "stream", "beam_hit_gap": 4, "beam_dir": "forward",
             "beam_aim": "front", "beam_count": 1, "beam_step": 70, "beam_delay": 8, "beam_drawn": "auto",
-            "helper_life": 120,
-            "ad_open": not super_}.get(key)
+            "helper_life": 120, "onhit": "none", "onhit_time": 90, "onhit_drain": 50,
+            "stomp_up": 16.0, "stomp_wait": 30, "stomp_fall": 14.0, "stomp_aim": True,
+            "wrap_speed": 12.0, "wrap_back": True,
+            "fatal_range": "near", "fatal_style": "fall", "fatal_dark": True,
+            "ad_open": not super_ and sp.get("kind") != "fatality"}.get(key)
 
 
 def throws_proj(sp):
@@ -892,7 +933,7 @@ def field_applies(where, sp):
     if where == "super_old":
         return super_
     if where == "adopen":
-        return sp.get("kind") != "ender"
+        return sp.get("kind") not in ("ender", "fatality")
     if where in ("beam", "beamv", "beamchain"):
         if not (typ == "proj" and bool(spec(sp, "proj_beam"))):
             return False
@@ -903,9 +944,26 @@ def field_applies(where, sp):
         return True
     if where == "projfly":
         return typ == "proj" and not spec(sp, "proj_beam")
+    fatal = sp.get("kind") == "fatality"
+    if where == "fatality":
+        return fatal
+    if where in ("onhit", "onhit_t", "onhit_d"):
+        # el remate final ya tiene su propio final; el agarre y el contraataque no pegan con un HitDef normal
+        if fatal or typ in ("none", "grab", "counter", "converted"):
+            return False
+        oh = spec(sp, "onhit") or "none"
+        return where == "onhit" or (where == "onhit_t" and oh in ("freeze", "dizzy")) or \
+            (where == "onhit_d" and oh == "drain")
+    if where == "hitting2":
+        # cómo se cubre, empuje, si tumba…: el remate final no se cubre y tiene su propio final
+        where = "hitting"
+        if fatal:
+            return False
+    if where == "all" and fatal:
+        return False                 # el remate final sale solo con el rival mareado, no cancelando
     return (where == "all" or (where == "hitting" and typ not in ("none", "grab")) or
             (where == "proj" and typ == "proj") or (where == "dash" and typ == "dash") or
-            (where == "rise" and typ == "rise") or (where == "special" and not super_) or
+            (where == "rise" and typ == "rise") or (where == "special" and not super_ and not fatal) or
             (where == "super" and super_) or (where == "stop" and typ in ("dash", "hit")) or (where == typ))
 
 
@@ -1093,6 +1151,8 @@ def sp_versions(sp):
     kind = sp.get("kind") or "special"
     if kind == "ender" and sp.get("ender_of"):
         return [2]
+    if kind == "fatality":
+        return [1]                   # el remate final: una sola versión
     vflags = list(sp.get("versions", [1, 1, 1])) + [0, 0, 0, 0]
     top = 3 if kind in ("super", "ender") else 4
     return [i for i in range(top) if vflags[i]] or [1]
@@ -1343,6 +1403,11 @@ def beam_state(sp, n, name, info, hd, hd_last, hits, px, py, k, tr=lambda s: s):
     if hd_last is not None:
         lines += [f"[State {st}, {tr('Último golpe (lo tumba)')}]", "type = HitDef",
                   f"trigger1 = Time = {last_t}"] + tune(hd_last) + spark + [""]
+    if (spec(sp, "onhit") or "none") == "drain" and per:
+        # le roba vida: cura a su dueño con cada golpe del rayo
+        lines += [f"[State {st}, {tr('Roba vida')}]", "type = LifeAdd", "trigger1 = MoveHit = 1",
+                  f"value = {max(1, round(per * int(spec(sp, 'onhit_drain')) / 100.0))}", "redirectid = Root, ID",
+                  ""]
     text = _beam_clock("\n".join(lines), st, tr)
     # los ayudantes de la boca y la punta (nacen cuando empieza el rayo: su Time 0 = el comienzo)
     for key, sub, anim in (("head", n + 31, n + 31), ("tip", n + 32, n + 32)):
@@ -1420,6 +1485,296 @@ def special_anim(sp):
                 return int(m.group(1))
         return None
     return sp.get("state") if _frames(sp) else None
+
+
+# ---------------------------------------------------------------- lo que le pasa al rival al pegarle
+def _rival_ko(st, tr):
+    """En un estado nuestro para el rival: si se queda sin vida, cae como en un KO normal."""
+    return [f"[State {st}, {tr('Sin vida: cae')}]", "type = HitFallSet", "trigger1 = !Alive", "value = 1", "",
+            f"[State {st}, {tr('Sin vida: cae')} 2]", "type = SelfState", "trigger1 = !Alive", "value = 5050", ""]
+
+
+def _rival_to_ground(st, tr):
+    return [f"[State {st}, {tr('Baja al piso')}]", "type = PosAdd", "trigger1 = Pos Y < 0",
+            "y = ifelse(Pos Y < -10, 10, -Pos Y)", ""]
+
+
+def rival_fx_state(kind, st, ticks, k, tr=lambda s: s):
+    """Estado(s) para el rival (lo usa un HitDef con p2stateno): congelado, arrastrado hacia ti o mareado."""
+    hurt = "ifelse(SelfAnimExist(5000), 5000, 0)"
+    if kind == "freeze":
+        title = _lbl(tr("Congelado"))
+        return "\n".join([
+            f"; {title} ({tr('el rival')})", f"[Statedef {st}]", "type = U", "movetype = H", "physics = N",
+            "velset = 0, 0", "ctrl = 0", ""] + _rival_ko(st, tr) + [
+            f"[State {st}, {tr('Pose')}]", "type = ChangeAnim", "trigger1 = Time = 0",
+            f"value = ifelse(Pos Y < 0 && SelfAnimExist(5030), 5030, {hurt})", "",
+            # cada tick vuelve al primer cuadro: se queda quieto como una estatua
+            f"[State {st}, {tr('Quieto')}]", "type = ChangeAnim", "trigger1 = Time > 0", "value = Anim", "elem = 1",
+            "ignorehitpause = 1", "",
+            f"[State {st}, {tr('Hielo')}]", "type = PalFX", "trigger1 = 1", "time = 2", "add = 0, 50, 170",
+            "mul = 150, 200, 256", "ignorehitpause = 1", "",
+            f"[State {st}, {tr('Sin moverse')}]", "type = VelSet", "trigger1 = 1", "x = 0", "y = 0", "",
+            f"[State {st}, {tr('Se suelta')}]", "type = HitFallSet", f"trigger1 = Time >= {ticks}",
+            "trigger1 = Pos Y < -1", "value = 1", "",
+            f"[State {st}, {tr('Se suelta')} 2]", "type = SelfState", f"trigger1 = Time >= {ticks}",
+            "value = ifelse(Pos Y < -1, 5050, 0)", "ctrl = Pos Y >= -1", ""])
+    if kind == "pull":
+        title = _lbl(tr("Arrastrado hacia ti"))
+        speed = _fmt(round(12 * k, 2))
+        near = round(14 * k)
+        return "\n".join([
+            f"; {title} ({tr('el rival')})", f"[Statedef {st}]", "type = S", "movetype = H", "physics = N",
+            "velset = 0, 0", "ctrl = 0", ""] + _rival_ko(st, tr) + [
+            f"[State {st}, {tr('Pose')}]", "type = ChangeAnim", "trigger1 = Time = 0", f"value = {hurt}", "",
+            f"[State {st}, {tr('Quieto')}]", "type = ChangeAnim", "trigger1 = Time > 0", "value = Anim", "elem = 1",
+            "ignorehitpause = 1", ""] + _rival_to_ground(st, tr) + [
+            f"[State {st}, {tr('Hacia ti')}]", "type = VelSet", "trigger1 = 1",
+            f"x = ifelse(P2Dist X >= 0, {speed}, -{speed})", "y = 0", "",
+            f"[State {st}, {tr('Llegó')}]", "type = ChangeState", f"trigger1 = P2BodyDist X <= {near}",
+            "trigger2 = Time >= 60", f"value = {st + 1}", "",
+            f"; {title} 2 ({tr('el rival')})", f"[Statedef {st + 1}]", "type = S", "movetype = H", "physics = S",
+            "velset = 0, 0", "ctrl = 0", ""] + _rival_ko(st + 1, tr) + [
+            f"[State {st + 1}, {tr('Al piso')}]", "type = PosSet", "trigger1 = Time = 0", "y = 0", "",
+            f"[State {st + 1}, {tr('Pose')}]", "type = ChangeAnim", "trigger1 = Time = 0", f"value = {hurt}", "",
+            f"[State {st + 1}, {tr('Se recupera')}]", "type = SelfState", f"trigger1 = Time >= {max(1, ticks)}",
+            "value = 0", "ctrl = 1", ""])
+    if kind == "dizzy":
+        title = _lbl(tr("Mareado"))
+        return "\n".join([
+            f"; {title} ({tr('el rival')})", f"[Statedef {st}]", "type = S", "movetype = H", "physics = N",
+            "velset = 0, 0", "ctrl = 0", ""] + _rival_ko(st, tr) + _rival_to_ground(st, tr) + [
+            f"[State {st}, {tr('Pose')}]", "type = ChangeAnim", "trigger1 = Time = 0",
+            f"value = ifelse(SelfAnimExist(5300), 5300, {hurt})", "",
+            f"[State {st}, {tr('Tambalea')}]", "type = ChangeAnim", "trigger1 = Time > 0", "trigger1 = AnimTime = 0",
+            "value = Anim", "",
+            f"[State {st}, {tr('Sin moverse')}]", "type = VelSet", "trigger1 = 1", "x = 0", "",
+            f"[State {st}, {tr('Se recupera')}]", "type = SelfState", f"trigger1 = Time >= {ticks}",
+            "trigger1 = Pos Y >= 0", "value = 0", "ctrl = 1", ""])
+    return ""
+
+
+def jump_states(sp, typ, n, v, st, lbl, keys, hf, hd, k, tr, drain_amt, user_hf, runs, hd_stun, hd_fly, mode,
+                hits, gap):
+    """«Salta fuera de la pantalla y cae encima» y «Sale por un lado y aparece por el otro».
+    Devuelve [líneas para el estado principal, textos de los otros estados]."""
+    nf = max(1, len(keys))
+    drain = [f"[State {{st}}, {tr('Roba vida')}]", "type = LifeAdd", "trigger1 = MoveHit = 1",
+             f"value = {drain_amt}", ""] if drain_amt else []
+
+    def elem_trig(i, r):
+        # el primer golpe es el cuadro donde arranca este estado: AnimElem podría no verlo, se usa Time = 0
+        return f"trigger{i + 1} = " + ("Time = 0" if r[0] == hf else f"AnimElem = {r[0] + 1}")
+
+    def hits_lines(s2, t0="Time"):
+        """Los HitDef del golpe (varios golpes o el último que tumba, como en los demás tipos)."""
+        if user_hf:
+            if mode == "last" and len(runs) > 1:
+                trig = [elem_trig(i, r) for i, r in enumerate(runs[:-1])]
+                return ([f"[State {s2}, {tr('Golpe')}]", "type = HitDef"] + trig + hd_stun + [""] +
+                        [f"[State {s2}, {tr('Último golpe (lo tumba)')}]", "type = HitDef",
+                         elem_trig(0, runs[-1])] + hd_fly + [""])
+            trig = [elem_trig(i, r) for i, r in enumerate(runs)]
+            return [f"[State {s2}, {tr('Golpe')}]", "type = HitDef"] + trig + hd + [""]
+        if hits > 1:
+            last = mode == "last"
+            n_ = hits - 1 if last else hits
+            out = [f"[State {s2}, {tr('Golpe')}]", "type = HitDef", f"trigger1 = {t0} >= 0",
+                   f"trigger1 = ({t0} % {gap}) = 0", f"trigger1 = {t0} < {n_ * gap}"] + (hd_stun if last else hd) + [""]
+            if last:
+                out += [f"[State {s2}, {tr('Último golpe (lo tumba)')}]", "type = HitDef",
+                        f"trigger1 = {t0} = {n_ * gap}"] + hd_fly + [""]
+            return out
+        return [f"[State {s2}, {tr('Golpe')}]", "type = HitDef", f"trigger1 = {t0} = 0"] + hd + [""]
+
+    if typ == "stomp":
+        up = _fmt(round(float(spec(sp, "stomp_up")) * k, 2))
+        down = _fmt(round(float(spec(sp, "stomp_fall")) * k, 2))
+        wait = max(0, int(spec(sp, "stomp_wait")))
+        take = max(1, hf)               # despega en el cuadro de antes del golpe (los de después son la caída)
+        s2 = n + 10 + v
+        main = [f"[State {st}, {tr('Despega')}]", "type = StateTypeSet", f"trigger1 = AnimElem = {take}",
+                "statetype = A", "physics = N", "",
+                f"[State {st}, {tr('Salta')}]", "type = VelSet", f"trigger1 = AnimElem = {take}", "x = 0",
+                f"y = -{up}", "",
+                f"[State {st}, {tr('Pose al subir')}]", "type = ChangeAnim", "trigger1 = statetype = A",
+                f"trigger1 = AnimElemNo(0) > {take}", f"value = {n}", f"elem = {take}", "",
+                f"[State {st}, {tr('No lo sigue la cámara')}]", "type = ScreenBound", "trigger1 = statetype = A",
+                "value = 0", "movecamera = 0, 0", "",
+                f"[State {st}, {tr('Salió por arriba')}]", "type = ChangeState", "trigger1 = statetype = A",
+                "trigger1 = ScreenPos Y < -40", "trigger2 = Time >= 120", f"value = {s2}", ""]
+        fall = ([f"; {lbl} ({tr('cae encima')})", f"[Statedef {s2}]", "type = A", "movetype = A", "physics = N",
+                 "ctrl = 0", f"anim = {n}", "velset = 0, 0", "sprpriority = 2", "",
+                 f"[State {s2}, {tr('Escondido arriba')}]", "type = AssertSpecial", f"trigger1 = Time < {wait}",
+                 "flag = invisible", "flag2 = noshadow", "",
+                 f"[State {s2}, {tr('No le pueden pegar')}]", "type = NotHitBy", f"trigger1 = Time < {wait}",
+                 "value = SCA", "time = 1", "",
+                 f"[State {s2}, {tr('No lo sigue la cámara')}]", "type = ScreenBound", "trigger1 = 1", "value = 0",
+                 "movecamera = 0, 0", ""] +
+                ([f"[State {s2}, {tr('Encima del rival')}]", "type = PosSet", "trigger1 = Time = 0",
+                  "x = EnemyNear, Pos X", ""] if spec(sp, "stomp_aim") else []) +
+                [f"[State {s2}, {tr('Mira al rival')}]", "type = Turn", "trigger1 = Time = 0", "trigger1 = P2Dist X < 0",
+                 "",
+                 f"[State {s2}, {tr('Pose de caída')}]", "type = ChangeAnim", f"trigger1 = Time = {wait}",
+                 f"value = {n}", f"elem = {min(nf, hf + 1)}", "",
+                 f"[State {s2}, {tr('Cae')}]", "type = VelSet", f"trigger1 = Time >= {wait}", "x = 0",
+                 f"y = {down}", ""] +
+                hits_lines(s2, f"(Time - {wait})") +
+                [x.format(st=s2) for x in drain] +
+                [f"[State {s2}, {tr('Aterriza')}]", "type = PosSet", f"trigger1 = Time > {wait}", "trigger1 = Pos Y >= 0",
+                 "y = 0", "",
+                 f"[State {s2}, {tr('Aterriza')} 2]", "type = EnvShake", f"trigger1 = Time > {wait}",
+                 "trigger1 = Pos Y >= 0", "time = 12", "ampl = 4", "",
+                 f"[State {s2}, {tr('Aterriza')} 3]", "type = ChangeState", f"trigger1 = Time > {wait}",
+                 "trigger1 = Pos Y >= 0", f"trigger2 = Time >= {wait + 240}", "value = 52", ""])
+        return [main, "\n".join(fall)]
+
+    # «wrap»: corre fuera de la pantalla, aparece por el otro lado y le pega por la espalda
+    speed = _fmt(round(float(spec(sp, "wrap_speed")) * k, 2))
+    back = bool(spec(sp, "wrap_back"))
+    dsign = -1 if back else 1                  # hacia dónde corre, respecto a donde mira
+    run_end = max(1, hf)                       # cuadros de la carrera: 1…hf (los de después son el golpe)
+    s2, s3 = n + 10 + v, n + 14 + v
+    off = (f"ifelse(facing * {dsign} < 0, ScreenPos X < -40, ScreenPos X > ScreenWidth + 40)")
+    loop = [f"[State {{s}}, {tr('Corre')}]", "type = ChangeAnim", f"trigger1 = AnimElemNo(0) > {run_end}",
+            f"value = {n}", "elem = 1", ""]
+    main = ([f"[State {st}, {tr('Atraviesa')}]", "type = PlayerPush", "trigger1 = 1", "value = 0", "",
+             f"[State {st}, {tr('Puede salir de la pantalla')}]", "type = ScreenBound", "trigger1 = 1", "value = 0",
+             "movecamera = 0, 0", "",
+             f"[State {st}, {tr('Corre')} 2]", "type = VelSet", "trigger1 = Time = 0",
+             f"x = {'-' if back else ''}{speed}", ""] +
+            [x.format(s=st) for x in loop] +
+            [f"[State {st}, {tr('Salió de la pantalla')}]", "type = ChangeState", f"trigger1 = {off}",
+             "trigger2 = Time >= 120", f"value = {s2}", ""])
+    reach = round(22 * k)
+    runin = ([f"; {lbl} ({tr('aparece por el otro lado')})", f"[Statedef {s2}]", "type = S", "movetype = A",
+              "physics = N", "ctrl = 0", f"anim = {n}", "sprpriority = 2", "",
+              f"[State {s2}, {tr('Atraviesa')}]", "type = PlayerPush", "trigger1 = 1", "value = 0", "",
+              f"[State {s2}, {tr('Puede salir de la pantalla')}]", "type = ScreenBound", "trigger1 = Time < 30",
+              "value = 0", "movecamera = 0, 0", "",
+              # sale por un lado (según hacia dónde corría) y entra por el otro
+              f"[State {s2}, {tr('Aparece al otro lado')}]", "type = PosSet", "trigger1 = Time = 0",
+              f"x = CameraPos X - facing * {dsign} * (ScreenWidth / 2 + 30)", "",
+              f"[State {s2}, {tr('Mira al rival')}]", "type = Turn", "trigger1 = Time = 0", "trigger1 = P2Dist X < 0",
+              "",
+              f"[State {s2}, {tr('Corre hacia el rival')}]", "type = VelSet", "trigger1 = 1", f"x = {speed}", ""] +
+             [x.format(s=s2) for x in loop] +
+             [f"[State {s2}, {tr('Le pega')}]", "type = ChangeState", f"trigger1 = P2BodyDist X <= {reach}",
+              "trigger1 = Time > 0", "trigger2 = Time >= 120", f"value = {s3}", ""])
+    atk = ([f"; {lbl} ({tr('golpe')})", f"[Statedef {s3}]", "type = S", "movetype = A", "physics = S", "ctrl = 0",
+            f"anim = {n}", "sprpriority = 2", "",
+            f"[State {s3}, {tr('Golpe')} 0]", "type = ChangeAnim", "trigger1 = Time = 0", f"value = {n}",
+            f"elem = {min(nf, hf + 1)}", "",
+            f"[State {s3}, {tr('Frena')}]", "type = VelMul", "trigger1 = 1", "x = 0.75", ""] +
+           hits_lines(s3) +
+           [x.format(st=s3) for x in drain] +
+           [f"[State {s3}, {tr('Fin')}]", "type = ChangeState", "trigger1 = AnimTime = 0", "value = 0", "ctrl = 1",
+            ""])
+    return [main, "\n".join(runin), "\n".join(atk)]
+
+
+# ---------------------------------------------------------------- remate final (fatality)
+FATAL_TIME = 360                 # cuánto se queda mareado el rival esperando el remate (6 segundos)
+
+
+def fatal_dizzy_state(st, ticks, k, tr=lambda s: s):
+    """El rival, en el round decisivo, se queda mareado esperando el remate. Si no llega, cae derrotado."""
+    title = _lbl(tr("Acábalo: mareado"))
+    return "\n".join([
+        f"; {title} ({tr('el rival')})", f"[Statedef {st}]", "type = S", "movetype = H", "physics = N",
+        "velset = 0, 0", "ctrl = 0", ""] + _rival_ko(st, tr) + _rival_to_ground(st, tr) + [
+        f"[State {st}, {tr('Pose')}]", "type = ChangeAnim", "trigger1 = Time = 0",
+        "value = ifelse(SelfAnimExist(5300), 5300, ifelse(SelfAnimExist(5000), 5000, 0))", "",
+        f"[State {st}, {tr('Tambalea')}]", "type = ChangeAnim", "trigger1 = Time > 0", "trigger1 = AnimTime = 0",
+        "value = Anim", "",
+        f"[State {st}, {tr('Sin moverse')}]", "type = VelSet", "trigger1 = 1", "x = 0", "",
+        f"[State {st}, {tr('Se acabó el tiempo')}]", "type = LifeSet", f"trigger1 = Time >= {ticks}", "value = 0", "",
+        f"[State {st}, {tr('Se acabó el tiempo')} 2]", "type = VelSet", f"trigger1 = Time >= {ticks}",
+        f"x = {_fmt(round(-2 * k, 2))}", f"y = {_fmt(round(-3 * k, 2))}", "",
+        f"[State {st}, {tr('Se acabó el tiempo')} 3]", "type = HitFallSet", f"trigger1 = Time >= {ticks}",
+        "value = 1", "",
+        f"[State {st}, {tr('Se acabó el tiempo')} 4]", "type = SelfState", f"trigger1 = Time >= {ticks}",
+        "value = 5050", ""])
+
+
+def fatal_hitdef(hd, style, k):
+    """El HitDef del remate final: no se puede cubrir, mata y le pone al rival el final escogido."""
+    out = [x for x in hd if not x.startswith(("guardflag", "ground.velocity", "air.velocity", "fall", "air.fall",
+                                                "p2stateno", "p2getp1state", "kill", "guard.kill"))]
+    vel = {"launch": (-11, -11), "fall": (-5, -6)}.get(style, (-3, -5))
+    out += ["kill = 1", "fall = 1", "air.fall = 1", "fall.recover = 0",
+            f"ground.velocity = {_fmt(round(vel[0] * k, 2))}, {_fmt(round(vel[1] * k, 2))}",
+            f"air.velocity = {_fmt(round(vel[0] * k, 2))}, {_fmt(round(vel[1] * k, 2))}"]
+    fx = {"burn": ("palfx.add = 90, 10, -40", "palfx.mul = 160, 70, 40", "palfx.sinadd = 60, 20, 0, 6"),
+          "ice": ("palfx.add = 0, 50, 170", "palfx.mul = 150, 200, 256", ""),
+          "shock": ("palfx.add = 60, 60, 110", "palfx.mul = 256, 256, 256", "palfx.sinadd = 120, 120, 120, 3")}
+    if style in fx:
+        out += ["palfx.time = 900"] + [x for x in fx[style] if x]
+    if style in ("burn", "shock"):
+        out.append("fall.envshake.time = 20")
+    return out
+
+
+def add_fatal_guard(text, fstate, skip):
+    """En el round decisivo, los golpes del modo simple no matan: si el rival se quedaría sin vida, queda mareado
+    (estado `fstate`) esperando el remate final. Golpearlo mareado sí lo derrota."""
+    lines = text.split("\n")
+    out, block, cur = [], [], None
+
+    def flush():
+        if not block:
+            return
+        typ = ""
+        for x in block:
+            m = re.match(r"\s*type\s*=\s*(\w+)", x, re.I)
+            if m:
+                typ = m.group(1).lower()
+                break
+        has = lambda key: any(re.match(rf"\s*{key}\s*=", x, re.I) for x in block)
+        extra = []
+        if cur not in skip and typ in ("hitdef", "projectile") and not has("kill"):
+            d = 1
+            for x in block:
+                m = re.match(r"\s*damage\s*=\s*(\d+)", x, re.I)
+                if m:
+                    d = max(1, int(m.group(1)))
+            cond = f"DecisiveRound && EnemyNear, StateNo != {fstate}"
+            extra = [f"kill = ifelse({cond}, 0, 1)", f"guard.kill = ifelse({cond}, 0, 1)"]
+            if not has("p2stateno"):
+                extra += [f"p2stateno = ifelse({cond} && EnemyNear, Life <= {d}, {fstate}, -1)",
+                          "p2getp1state = 1"]
+        elif cur not in skip and typ == "targetlifeadd" and not has("kill"):
+            extra = ["kill = ifelse(DecisiveRound, 0, 1)"]
+        if extra:
+            # antes de las líneas vacías del final del bloque
+            j = len(block)
+            while j > 0 and not block[j - 1].strip():
+                j -= 1
+            block[j:j] = extra
+        out.extend(block)
+        block.clear()
+
+    for ln in lines:
+        m = re.match(r"\s*\[\s*statedef\s+(-?\d+)", ln, re.I)
+        if m or re.match(r"\s*\[\s*state\b", ln, re.I):
+            flush()
+            if m:
+                cur = int(m.group(1))
+        block.append(ln)
+    flush()
+    return "\n".join(out)
+
+
+def onhit_key(sp):
+    """(«freeze» / «pull» / «dizzy», ticks) del estado del rival que usa el especial, o None."""
+    oh = spec(sp, "onhit") or "none"
+    if sp.get("kind") == "fatality" or sp.get("type") in ("none", "grab", "counter", "converted"):
+        return None
+    if oh in ("freeze", "dizzy"):
+        return (oh, max(10, int(spec(sp, "onhit_time"))))
+    if oh == "pull":
+        return ("pull", 26)
+    return None
 
 
 def ender_text(text, st, est, extra_pct, k, tr=lambda s: s):
@@ -1869,10 +2224,32 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                 "trigger1 = Time > 1", "trigger2 = Time >= 45", "value = 5050", "",
                 f"[State {w_}, {tr('Choca con el suelo')}]", "type = SelfState", "trigger1 = Pos Y >= 0",
                 "trigger1 = Vel Y > 0", "trigger1 = Time > 2", "value = 5100", ""]))
+    # estados para el rival: congelado, arrastrado, mareado (uno por cada tipo y duración que se use)
+    fx_states = {}
+    old_fx = cfg.get("fx_states") or {}
+    for sp in specials:
+        key = onhit_key(sp) if (_frames(sp) and not classic_off(cfg, sp)) else None
+        if key is None or key in fx_states:
+            continue
+        name_ = f"{key[0]}:{key[1]}"
+        n_ = al.get(old_fx.get(name_), 890, (0, 1) if key[0] == "pull" else (0,), ())
+        if n_ is None:
+            continue
+        fx_states[key] = n_
+        g.states.append(rival_fx_state(key[0], n_, key[1], k, tr))
+    cfg["fx_states"] = {f"{a}:{b}": v for (a, b), v in fx_states.items()}
+    # remate final: el rival se queda mareado al final del round decisivo
+    fatal_state = None
+    if any(sp.get("kind") == "fatality" and _frames(sp) and sp.get("type") != "converted" for sp in specials):
+        fatal_state = al.get(cfg.get("fatal_state"), 900, (0,), ())
+        if fatal_state is not None:
+            cfg["fatal_state"] = fatal_state
+            g.states.append(fatal_dizzy_state(fatal_state, FATAL_TIME, k, tr))
+    fatal_states = set()
     smain = {}
     for idx, sp in enumerate(specials):
         conv = sp.get("type") == "converted"
-        if classic_off(cfg, sp):
+        if classic_off(cfg, sp) or (sp.get("kind") == "fatality" and fatal_state is None):
             sp["_n"] = None              # personaje clásico: los súper y remates no salen
             continue
         if not conv and not _frames(sp):
@@ -1880,7 +2257,9 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
         super_ = sp.get("kind") == "super"
         base = (3000 if super_ else (3500 if sp.get("kind") == "ender" else 1000)) + 100 * idx
         beam_ = not conv and sp.get("type") == "proj" and bool(spec(sp, "proj_beam"))
-        n = al.get(sp.get("state"), base, (0, 1, 2, 3, 10, 20, 21) + ((30, 31, 32) if beam_ else ()),
+        jump_ = not conv and sp.get("type") in ("stomp", "wrap")
+        n = al.get(sp.get("state"), base, (0, 1, 2, 3, 10, 20, 21) + ((30, 31, 32) if beam_ else ()) +
+                   ((11, 12, 13, 14, 15, 16, 17) if jump_ else ()),
                    (0, 5, 50, 60) + tuple(range(70, 90)) + ((30, 31, 32) + tuple(range(90, 99)) if beam_ else ()))
         if n is None:
             g.problems.append(sp.get("name", "?"))
@@ -2215,7 +2594,7 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
         hit_frames = set()
         # cuadros que pegan elegidos a mano: cada grupo de cuadros seguidos es un golpe
         user_hf = []
-        if typ in ("hit", "dash", "rise"):
+        if typ in ("hit", "dash", "rise", "wrap"):
             user_hf = sorted({int(f) - 1 for f in sp.get("hit_frames") or [] if 1 <= int(f) <= len(keys)})
         runs = []
         for f in user_hf:
@@ -2226,8 +2605,10 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
         if user_hf:
             hits = len(runs)
             hit_frames = set(user_hf)
-        elif typ in ("hit", "dash", "rise", "counter"):
+        elif typ in ("hit", "dash", "rise", "counter", "wrap"):
             hit_frames = set(range(hf, len(keys))) if hits > 1 else {hf}
+        elif typ == "stomp":
+            hit_frames = set(range(hf, len(keys)))      # cae pegando con todos los cuadros de la caída
         elif typ == "grab":
             hit_frames = {hf}
         for ev in sp.get("events") or []:
@@ -2236,7 +2617,8 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                 hit_frames |= set(range(f0, len(keys))) if int(sev.val(ev, "hits")) > 1 else {f0}
         use = spec(sp, "use_where")
         flies = any(e.get("type") == "move" and e.get("air") for e in sp.get("events") or [])
-        hold = (typ == "rise" and not sp.get("evmode")) or use == "air" or (sp.get("evmode") and flies)
+        hold = (typ == "rise" and not sp.get("evmode")) or use == "air" or (sp.get("evmode") and flies) or \
+            typ == "stomp"
         body = make_action(n, name, keys, sp.get("time", 4), "hold" if hold else "once", sprites,
                            hit_frames=hit_frames, ref=refs.get("A" if use == "air" else "S"), manual=manual_boxes(sp))
         if typ == "rise":
@@ -2326,6 +2708,9 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                         f"physics = {physics}"]
                 if not air_mode:
                     head.append("velset = 0, 0")
+            if typ in ("stomp", "wrap"):
+                # empieza en el suelo; el salto (o la carrera) lo hacen sus propios controles
+                head = ["type = S", "movetype = A", "physics = " + ("S" if typ == "stomp" else "N"), "velset = 0, 0"]
             head.append(f"juggle = {int(spec(sp, 'juggle'))}")
             if super_:
                 gain = -1000 * cost
@@ -2344,6 +2729,12 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                        "time = 10", "movetime = 0", "darken = 0", "",
                        f"[State {st}, {tr('Brillo EX')}]", "type = PalFX", "trigger1 = Time = 0", "time = 14",
                        "add = 90, 90, 140", "mul = 256, 256, 256", ""]
+            if sp.get("kind") == "fatality":
+                sd += [f"[State {st}, {tr('No le pueden pegar')}]", "type = NotHitBy", "trigger1 = 1", "value = SCA",
+                       "time = 1", ""]
+                if spec(sp, "fatal_dark"):
+                    sd += [f"[State {st}, {tr('Oscurece el escenario')}]", "type = BGPalFX", "trigger1 = Time = 0",
+                           "time = 240", "mul = 70, 70, 90", "add = 0, 0, 0", ""]
             inv = int(spec(sp, "invuln"))
             if inv > 0:
                 sd += [f"[State {st}, {tr('Invencible')}]", "type = NotHitBy", "trigger1 = Time = 0", "value = SCA",
@@ -2389,6 +2780,21 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                            "fall = 1", "air.fall = 1", "fall.recover = 1"]
             if wb_state is not None and spec(sp, "wall_bounce") and mode != "no":
                 hd_fly = hd_fly + [f"p2stateno = {wb_state}", "p2getp1state = 1"]
+            fxk = onhit_key(sp)
+            if fxk in fx_states:
+                # además del golpe: congelado / arrastrado / mareado (el rebote en la pared tiene prioridad)
+                fx_ = [f"p2stateno = {fx_states[fxk]}", "p2getp1state = 1"]
+                hd_stun = hd_stun + fx_
+                if not any(x.startswith("p2stateno") for x in hd_fly):
+                    hd_fly = hd_fly + fx_
+            drain = (spec(sp, "onhit") or "none") == "drain" and sp.get("kind") != "fatality"
+            drain_amt = max(1, round(dmg * int(spec(sp, "onhit_drain")) / 100.0))
+            fatal_ = sp.get("kind") == "fatality"
+            if fatal_:
+                # remate final: no se cubre, mata y le pone el final escogido (se quema, se congela…)
+                hd_stun = hd_fly = fatal_hitdef(hd, spec(sp, "fatal_style") or "fall", k)
+                mode = "last"
+                fatal_states.add(st)
             hd = hd_fly if mode != "no" else hd_stun
             gap = max(1, int(spec(sp, "hit_gap")))
             if proj:
@@ -2474,6 +2880,9 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                     else:
                         hs += [f"[State {hst}, {tr('Golpe')}]", "type = HitDef",
                                f"trigger1 = AnimElem = {hhf + 1}"] + hd_h + [""]
+                    if drain:
+                        hs += [f"[State {hst}, {tr('Roba vida')}]", "type = LifeAdd", "trigger1 = MoveHit = 1",
+                               f"value = {drain_amt}", "redirectid = Root, ID", ""]
                     hs += [f"[State {hst}, {tr('Se va')}]", "type = DestroySelf", "trigger1 = AnimTime = 0",
                            f"trigger2 = Time >= {life}", ""]
                     g.states.append("\n".join(hs))
@@ -2491,6 +2900,12 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                        f"trigger1 = Time = {win}", "reversal.attr =", ""]
             elif typ == "none":
                 pass
+            elif typ in ("stomp", "wrap"):
+                extra_states = jump_states(sp, typ, n, v, st, lbl, keys, hf, hd, k, tr,
+                                           drain_amt if drain else 0, user_hf, runs, hd_stun, hd_fly, mode, hits, gap)
+                sd += extra_states[0]
+                for t_ in extra_states[1:]:
+                    g.states.append(t_)
             elif user_hf and mode == "last" and len(runs) > 1:
                 # los golpes de antes lo dejan aturdido; el último lo tumba / lo lanza
                 trig = [f"trigger{i + 1} = AnimElem = {run[0] + 1}" for i, run in enumerate(runs[:-1])]
@@ -2513,11 +2928,21 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             else:
                 sd += [f"[State {st}, {tr('Golpe')}]", "type = HitDef", "trigger1 = Time = 0"] + hd + [""]
             sd += ev_lines(sp.get("events"), st, strength, vv=vv)
+            if drain and not proj and not helper and typ not in ("stomp", "wrap"):
+                sd += [f"[State {st}, {tr('Roba vida')}]", "type = LifeAdd", "trigger1 = MoveHit = 1",
+                       f"value = {drain_amt}", ""]
+            elif drain and proj and beam_info is None and v == (1 if 1 in versions else versions[0]):
+                # el proyectil pega cuando el personaje ya hizo otra cosa: lo vigila el estado -1
+                ent_rep.append("\n".join([
+                    f"[State -1, SM: {lbl} ({tr('Roba vida')})]", "type = LifeAdd",
+                    f"trigger1 = ProjHitTime({n}) = 0", f"value = {drain_amt}", "ignorehitpause = 1"]) + "\n")
             if spec(sp, "stop_on_hit") and typ in ("dash", "hit"):
                 # al pegar (o al cubrirse el rival) se queda en ese lugar: no sigue de largo empujándolo
                 sd += [f"[State {st}, {tr('Se detiene al pegar')}]", "type = VelSet", "trigger1 = MoveContact",
                        "x = 0", ""]
-            if use == "both" or (evmode and not air_mode):
+            if typ in ("stomp", "wrap"):
+                pass                         # terminan en sus otros estados
+            elif use == "both" or (evmode and not air_mode):
                 # termina al acabar la animación si está en el suelo (si salió volando, aterriza solo)
                 sd += [f"[State {st}, {tr('Fin')}]", "type = ChangeState", "trigger1 = AnimTime = 0",
                        "trigger1 = statetype != A", "value = 0", "ctrl = 1", ""]
@@ -2547,6 +2972,19 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             if hd_ in ("F", "B"):
                 # la flecha tiene que seguir aguantada en el mismo tick del botón
                 e.append(f'triggerall = command = "sm_hold_{hd_}"')
+            if sp.get("kind") == "fatality":
+                # solo con el rival mareado esperando el remate, y a la distancia escogida
+                near_, mid_ = round(30 * k), round(110 * k)
+                rng_ = {"near": [f"triggerall = P2BodyDist X <= {near_}"],
+                        "mid": [f"triggerall = P2BodyDist X = [{near_}, {mid_}]"],
+                        "far": [f"triggerall = P2BodyDist X >= {mid_}"]}.get(spec(sp, "fatal_range"), [])
+                cond = [f"triggerall = EnemyNear, StateNo = {fatal_state}"] + rng_ + \
+                    ["trigger1 = statetype != A", "trigger1 = ctrl"]
+                ent_special.append(("0", "\n".join(e + cond) + "\n"))
+                # la computadora también lo hace (cuando está a la distancia)
+                ent_special.append(("0", "\n".join([f"[State -1, SM: {lbl} ({tr('IA')})]", "type = ChangeState",
+                                                     f"value = {st}", "triggerall = AILevel > 0"] + cond) + "\n"))
+                continue
             if super_:
                 e.append(f"triggerall = power >= {1000 * cost}")
             elif v == 3:
@@ -2971,6 +3409,10 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             f"value = {pick}", ""] + extra_lines) + "\n")
 
     ent_ai = ai_entries(cfg, specials, norm, k, tr)
+    if fatal_state is not None:
+        # round decisivo: los golpes dejan al rival mareado en vez de matarlo (para el remate final)
+        skip = fatal_states | {fatal_state}
+        g.states = [add_fatal_guard(t, fatal_state, skip) for t in g.states]
 
     g.commands = commands
     g.entries = (ent_off + ent_ai + [e for o, e in sorted(ent_special, key=lambda x: x[0])] + ent_combo + ent_throw + ent_rep + ent_air + ent_crouch +
@@ -3010,7 +3452,8 @@ def ai_entries(cfg, specials, norm, k, tr=lambda s: s):
     by = ai.get("moves") or {}
     for idx, sp in enumerate(specials):
         n = sp.get("state")
-        if n is None or sp.get("type") == "converted" or sp.get("kind") == "ender" or not _frames(sp) or \
+        if n is None or sp.get("type") == "converted" or sp.get("kind") in ("ender", "fatality") or \
+                not _frames(sp) or \
                 classic_off(cfg, sp):
             continue
         r = by.get(sp.get("uid") or str(idx), "auto")

@@ -33,6 +33,61 @@ def _at(frames, time, t, loop=False):
     return frames[int(t // time)]
 
 
+def jump_path(sp, n, time, hf, k, target, hit_frames):
+    """«Salta fuera de la pantalla y cae encima» y «Sale por un lado y aparece por el otro» en la prueba:
+    por cada tick (x, y, cuadro, mira, escondido, pega)."""
+    out = []
+    n = max(1, n)
+    time = max(1, time)
+    typ = sp.get("type")
+    if typ == "stomp":
+        take = max(1, hf)
+        x, y = 0.0, 0.0
+        for t in range((take - 1) * time):
+            out.append((x, y, min(n - 1, t // time), 1, False, False))
+        up = float(sg.spec(sp, "stomp_up")) * k
+        top = -300 * k
+        while y > top and len(out) < 600:
+            y -= up
+            out.append((x, y, take - 1, 1, False, False))
+        if sg.spec(sp, "stomp_aim"):
+            x = target
+        for _ in range(max(0, int(sg.spec(sp, "stomp_wait")))):
+            out.append((x, y, take - 1, 1, True, False))
+        fall = float(sg.spec(sp, "stomp_fall")) * k
+        t = 0
+        while y < 0 and len(out) < 1200:
+            y = min(0.0, y + fall)
+            out.append((x, y, min(n - 1, hf + t // time), 1, False, True))
+            t += 1
+        for _ in range(12):
+            out.append((x, 0.0, n - 1, 1, False, False))
+        return out
+    # «wrap»
+    run = max(1, hf)
+    speed = float(sg.spec(sp, "wrap_speed")) * k
+    back = bool(sg.spec(sp, "wrap_back"))
+    edge = 260 * k
+    x, t = 0.0, 0
+    d = -1 if back else 1
+    while abs(x) < edge and (back or x < target + edge) and len(out) < 600:
+        x += d * speed
+        out.append((x, 0.0, (t // time) % run, 1, False, False))
+        t += 1
+    # aparece por el otro lado y corre hacia el rival
+    x = target + edge if back else -edge
+    face = -1 if back else 1
+    reach = 30 * k
+    while (x - target > reach if back else target - x > reach) and len(out) < 1200:
+        x += face * speed
+        out.append((x, 0.0, (t // time) % run, face, False, False))
+        t += 1
+    for i in range(max(1, (n - hf) * time)):
+        fi = min(n - 1, hf + i // time)
+        out.append((x, 0.0, fi, face, False, fi in hit_frames))
+    return out
+
+
 class Sim:
     """Simula el especial tick por tick (como lo haría el juego, sin el rival)."""
 
@@ -65,7 +120,9 @@ class Sim:
         sp = self.sp
         typ = sp.get("type", "proj")
         out = set()
-        if typ in ("hit", "dash", "rise"):
+        if typ == "stomp" and self.n:
+            out |= set(range(self.prm["hf"], self.n))
+        if typ in ("hit", "dash", "rise", "wrap"):
             manual = {int(f) - 1 for f in sp.get("hit_frames") or [] if 1 <= int(f) <= self.n}
             if manual:
                 out |= manual
@@ -101,6 +158,9 @@ class Sim:
         stop_on_hit = bool(sg.spec(sp, "stop_on_hit")) and sp.get("type") in ("dash", "hit")
         stopped = False
         last = None
+        path = None
+        if sp.get("type") in ("stomp", "wrap") and self.n:
+            path = jump_path(sp, self.n, self.time, self.prm["hf"], k, target, self.hit_frames)
         for _rt in range(total):
             if paused > 0 and last is not None:
                 # pausa con destello: todo se queda quieto en ese cuadro
@@ -218,6 +278,12 @@ class Sim:
             else:
                 fi = None
             key = self.keys[fi] if (fi is not None and self.keys) else (self.keys[-1] if self.keys else None)
+            if path is not None:
+                # salta fuera de la pantalla / sale por un lado: su propio recorrido
+                px_, py_, pfi, facing, hidden, _hit = path[min(t, len(path) - 1)]
+                x, y = px_, py_
+                fi = pfi if t < len(path) else None
+                key = None if (hidden or t >= len(path)) else self.keys[pfi]
             if stop_on_hit and fi in self.hit_frames:
                 stopped = True
             trail.append((x, y, key, facing))
@@ -728,6 +794,9 @@ class SpecialTest(QDialog):
         time = max(1, int(sp.get("time", 4)))
         body = len(sg._frames(sp)) * time
         prm = self.params()
+        if sp.get("type") in ("stomp", "wrap") and body:
+            return min(1500, len(jump_path(sp, len(sg._frames(sp)), time, prm["hf"], self.k, self.target_dist,
+                                           set())) + 30)
         extra = 40
         if sp.get("type") == "proj":
             dist = max(0.0, self.target_dist - prm["px"] * self.scale)

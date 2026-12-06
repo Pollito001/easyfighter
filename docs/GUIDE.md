@@ -91,6 +91,11 @@ boxes, sound, who it can hit.
 > 🕹 Want a classic character, like the old ones, with no supers? Tick **«Classic character»** above the
 > buttons: no supers or enders come out, and the power bar stays empty.
 
+> 💀 **💀 Add fatality** makes a fatality: in the last round, the opponent is left dizzy instead of falling, and
+> its command finishes them. In «⚙ Settings» you pick the distance it's done from and how the opponent ends.
+> On any special, **«On hit, also»** (in «⚙ Settings») freezes them, pulls them toward you, makes them dizzy
+> or steals life.
+
 - **Data:** name, **command** (↓↘→, →↓↘, charge…, or make your own with 🎮), button, **what it does**
   (projectile, hit in place, rush, uppercut, special throw, counter…), damage and its voice.
 - **Animation:** the animation and which frame hits (or throws the projectile).

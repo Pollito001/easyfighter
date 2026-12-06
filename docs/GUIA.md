@@ -92,6 +92,11 @@ sonido, a quién le pega.
 > 🕹 ¿Quieres un personaje clásico, como los de antes, sin súper? Marca **«Personaje clásico»** arriba de los
 > botones: no salen súper ni remates, y la barra de poder se queda vacía.
 
+> 💀 **💀 Agregar remate final** hace un fatality: en el último round, el rival queda mareado en vez de caer, y
+> con su comando lo acabas. En «⚙ Ajustes» escoges desde qué distancia se hace y cómo termina el rival.
+> En cualquier especial, **«Al pegar, además»** (en «⚙ Ajustes») lo congela, lo trae hacia ti, lo marea o le
+> roba vida.
+
 - **Datos:** nombre, **comando** (↓↘→, →↓↘, cargar…, o crea uno tuyo con 🎮), botón, **qué hace**
   (proyectil, golpe en el lugar, embestida, gancho, agarre, contraataque…), daño y su voz.
 - **Animación:** la animación y en qué cuadro pega (o lanza el proyectil).

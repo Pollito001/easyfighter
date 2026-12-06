@@ -34,6 +34,15 @@ Fighter Factory, pero pensado para que **cualquiera** pueda hacer un personaje:
 - 🔥 **Especiales y súper** con comandos (↓↘→, →↓↘, cargar…): proyectiles, ganchos, embestidas, agarres,
   contraataques y remates. O un **🕹 personaje clásico**, como los de antes: sin súper, sin remates y sin
   barra de poder (lo que ya hiciste se queda guardado por si lo vuelves a prender).
+- 💀 **Remate final (fatality)** como en Mortal Kombat: en el round que decide la pelea, el golpe que dejaría al
+  rival sin vida lo deja **mareado** unos segundos; con el comando del remate (a la distancia que escojas) lo
+  acabas: **cae derrotado, sale volando, se quema, se congela o lo electrocutas**, con el escenario oscuro. Si
+  no llegas a tiempo, cae derrotado normal. La computadora también lo hace.
+- ✨ **Al pegar, además:** cualquier especial puede **congelar** al rival (se queda quieto y azul), **traerlo
+  hacia ti** (como un arpón), **dejarlo mareado** o **robarle vida**.
+- 🦘 Especiales nuevos: **salta fuera de la pantalla y cae encima del rival**, y **sale por un lado de la
+  pantalla y aparece por el otro** para pegarle por la espalda. Comandos nuevos al estilo Mortal Kombat
+  (→→↓, ←←→, ↓→←).
 - 🔗 **Combos** al estilo Street Fighter, Marvel, Guilty Gear o **Killer Instinct** (autodobles, remates y
   combo breaker).
 - 🎨 **Colores alternativos** con un clic por parte (piel, ropa, pelo…), 🔊 **voces** en WAV, OGG o MP3 y

@@ -34,6 +34,14 @@ Fighter Factory, but designed so that **anyone** can make a character:
 - 🔥 **Specials and supers** with commands (↓↘→, →↓↘, charge…): projectiles, uppercuts, rushes, throws,
   counters and enders. Or a **🕹 classic character**, like the old ones: no supers, no enders and no power bar
   (what you already made stays saved in case you turn them back on).
+- 💀 **Fatality** like in Mortal Kombat: in the round that decides the fight, the hit that would leave the
+  opponent with no life leaves them **dizzy** for a few seconds; the fatality's command (at the distance you
+  choose) finishes them: they **fall defeated, fly away, burn, freeze or get electrocuted**, with a dark stage.
+  If you don't make it in time, they fall defeated as usual. The computer does it too.
+- ✨ **On hit, also:** any special can **freeze** the opponent (still and blue), **pull them toward you** (like
+  a harpoon), **leave them dizzy** or **steal life**.
+- 🦘 New specials: **jumps off the screen and lands on the opponent**, and **leaves one side of the screen and
+  appears on the other** to hit them from behind. New Mortal Kombat-style commands (→→↓, ←←→, ↓→←).
 - 🔗 **Combos** in the style of Street Fighter, Marvel, Guilty Gear or **Killer Instinct** (auto-doubles,
   enders and combo breakers).
 - 🎨 **Alternate colors** with one click per part (skin, clothes, hair…), 🔊 **voices** in WAV, OGG or MP3, and

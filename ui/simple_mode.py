@@ -1396,7 +1396,7 @@ class SpecialCard(QFrame):
         # ---- cuerpo con pestañas
         self.body_w = QTabWidget()
         root.addWidget(self.body_w)
-        base = (3000 if sp.get("kind") == "super" else 3500 if sp.get("kind") == "ender" else 1000) + 100 * idx
+        base = ({"super": 3000, "ender": 3500, "fatality": 3700}.get(sp.get("kind"), 1000)) + 100 * idx
         # pestaña: datos
         t1 = QWidget()
         f = QFormLayout(t1)
@@ -1457,7 +1457,12 @@ class SpecialCard(QFrame):
                               'sube con el «extra del remate» de la pestaña de combos.')))
             f.addRow(muted(tr('Si escoges «Remate de» un especial, usa su mismo comando con el botón fuerte.')))
             self.ender_of.currentIndexChanged.connect(self.on_ender_of)
-        if not conv:
+        if sp.get("kind") == "fatality" and not conv:
+            f.addRow(muted(tr('Remate final (como en Mortal Kombat): en el round que decide la pelea, el golpe que '
+                              'dejaría al rival sin vida lo deja mareado unos segundos. Haz este comando (a la '
+                              'distancia de «Ajustes») para acabarlo con el final que escojas. Si no llegas a '
+                              'tiempo, o le pegas otra cosa, cae derrotado normal.')))
+        if not conv and sp.get("kind") != "fatality":
             special = sp.get("kind") not in ("super", "ender")
             vr = QHBoxLayout()
             vals = list(sp.get("versions", [1, 1, 1])) + [1, 1, 1, 0][len(sp.get("versions", [1, 1, 1])):]
@@ -1662,8 +1667,9 @@ class SpecialCard(QFrame):
         sp = self.sp
         if hasattr(self, "events"):
             self.events.fill()
-        icon = {"super": "⚡", "ender": "💥"}.get(sp.get("kind"), "🔥")
-        kind = {"super": tr('Súper'), "ender": tr('Remate')}.get(sp.get("kind"), tr('Especial'))
+        icon = {"super": "⚡", "ender": "💥", "fatality": "💀"}.get(sp.get("kind"), "🔥")
+        kind = {"super": tr('Súper'), "ender": tr('Remate'), "fatality": tr('Remate final')}.get(sp.get("kind"),
+                                                                                              tr('Especial'))
         self.title.setText(f"{icon} {sp.get('name') or kind}")
         typ = dict(sg.SPECIAL_TYPES).get(sp.get("type", "proj"), "")
         hits = int(sg.spec(sp, "hits"))
@@ -1804,7 +1810,7 @@ class SpecialCard(QFrame):
         elif key in sg.BEAM_KEYS and self.sp.get("beam_preset", "classic") != "custom":
             self.sp["beam_preset"] = "custom"
             self.show_adv_values(("beam_preset",))
-        if key in ("beam_dir", "beam_count"):
+        if key in ("beam_dir", "beam_count", "onhit"):
             self.update_tabs()          # aparecen / se esconden «Dónde cae», «Separación»…
         if key == "ad_open" and "launch" not in self.sp and "launch" in self.adv:
             # «lo tumba» de fábrica cambia: abre autodobles → se queda de pie; si no → lo tumba
@@ -2021,9 +2027,14 @@ class SpecialsPage(Page):
         self.add_ender = add3 = QPushButton(tr('💥 Agregar remate'))
         add3.setToolTip(tr('Ender: el golpe que cierra un combo de autodobles (pestaña «🔗 Combos»).'))
         add3.clicked.connect(lambda: self.add("ender"))
+        add4 = QPushButton(tr('💀 Agregar remate final'))
+        add4.setToolTip(tr('Fatality: al final de la pelea el rival se queda mareado y con este comando lo acabas '
+                           '(como en Mortal Kombat).'))
+        add4.clicked.connect(lambda: self.add("fatality"))
         row.addWidget(add)
         row.addWidget(add2)
         row.addWidget(add3)
+        row.addWidget(add4)
         row.addStretch(1)
         for txt, on in ((tr('⊞ Abrir todos'), True), (tr('⊟ Cerrar todos'), False)):
             b = QPushButton(txt)
@@ -2319,6 +2330,8 @@ class SpecialsPage(Page):
         lst = self.sm.cfg.setdefault("specials", [])
         if kind == "super":
             preset = dict(sg.SUPER_PRESET)
+        elif kind == "fatality":
+            preset = dict(sg.FATALITY_PRESET)
         elif kind == "ender":
             preset = dict(sg.ENDER_PRESET)
             # un comando que no use otro movimiento
@@ -2328,7 +2341,7 @@ class SpecialsPage(Page):
             if free:
                 preset["motion"], preset["family"] = free[0]
         else:
-            n = sum(1 for s in lst if s.get("kind") not in ("super", "ender"))
+            n = sum(1 for s in lst if s.get("kind") not in ("super", "ender", "fatality"))
             preset = dict(sg.SPECIAL_PRESETS[n % len(sg.SPECIAL_PRESETS)])
         preset["name"] = tr(preset["name"])
         preset["versions"] = [1, 1, 1]
@@ -2827,7 +2840,7 @@ class VoicesPage(Page):
                         0, 0, 1, 2)
             return
         for r, sp in enumerate(moves):
-            icon = {"super": "⚡", "ender": "💥"}.get(sp.get("kind"), "🔥")
+            icon = {"super": "⚡", "ender": "💥", "fatality": "💀"}.get(sp.get("kind"), "🔥")
             lab = QLabel(f"{icon} {sp.get('name') or '?'}")
             lab.setMinimumWidth(170)
             pk = special_voice_picker(self.sm, sp)
