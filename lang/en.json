@@ -2278,5 +2278,15 @@
  "La cadena (se repite hasta el rival)": "The chain (repeats up to the opponent)",
  "La punta enganchada": "The hooked tip",
  "Opcional, para «Lo trae hacia ti»: al engancharlo, este dibujo se repite desde tu mano hasta el rival y se ve hasta que llega. Dibújala acostada hacia la derecha, empezando en el borde izquierdo.": "Optional, for «Pulls them toward you»: when hooked, this drawing repeats from your hand to the opponent and is seen until they arrive. Draw it lying down facing right, starting at the left edge.",
- "Opcional: va clavada en el rival mientras lo traes (por ejemplo, la hoja del arpón).": "Optional: stuck in the opponent while you pull them (for example, the harpoon's blade)."
+ "Opcional: va clavada en el rival mientras lo traes (por ejemplo, la hoja del arpón).": "Optional: stuck in the opponent while you pull them (for example, the harpoon's blade).",
+ "Aguanta la cadena": "Holds the chain",
+ "aguanta la cadena": "holds the chain",
+ "Jala la cadena": "Pulls the chain",
+ "jalando la cadena": "pulling the chain",
+ "Jalando la cadena": "Pulling the chain",
+ "Opcional, para «Lo trae hacia ti»: al engancharlo, tu personaje se queda quieto aguantando la cadena en el último cuadro del especial y, justo antes de traerlo, cambia a esta animación (se queda en su último cuadro hasta que llega). No se puede mover mientras tanto.": "Optional, for «Pulls them toward you»: when hooked, your character stands still holding the chain on the special's last frame and, just before pulling them in, switches to this animation (it stays on its last frame until they arrive). They can't move meanwhile.",
+ "Hasta el rival": "Up to the opponent",
+ "Terminó": "Done",
+ "al piso": "to the floor",
+ "quieto": "still"
 }

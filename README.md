@@ -39,7 +39,8 @@ Fighter Factory, but designed so that **anyone** can make a character:
   choose) finishes them: they **fall defeated, fly away, burn, freeze or get electrocuted**, with a dark stage.
   If you don't make it in time, they fall defeated as usual. The computer does it too.
 - ✨ **On hit, also:** any special can **freeze** the opponent (still and blue), **pull them toward you** (like
-  a harpoon: they stay hooked as long as you say, with the chain in view, then you pull them in), **leave them
+  a harpoon: they stay hooked as long as you say, with the chain in view while you hold it without
+  moving, then you yank it and pull them in), **leave them
   dizzy** or **steal life**.
 - 🎮 **Mortal Kombat-style controls** (in «👊 Attacks»): only light and heavy punch and kick, one button to
   **block** and another to **run**, and crouching + heavy punch is an **uppercut** that launches the opponent high.

@@ -830,15 +830,33 @@ sprpriority = 3
 [State 1050, Pegada a tu mano]
 type = BindToRoot
 trigger1 = 1
-pos = 96 + ifelse(126 > ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12) - 126, 0), -136
+pos = ifelse(Root, Anim = 1042, 58, 96) + 0, ifelse(Root, Anim = 1042, -156, -136)
 facing = 1
+ignorehitpause = 1
+
+[State 1050, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 0 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 0) / 126.0), 1
+ignorehitpause = 1
+
+[State 1050, Más allá del rival]
+type = AssertSpecial
+trigger1 = 0 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
 ignorehitpause = 1
 
 [State 1050, Llegó]
 type = DestroySelf
 trigger1 = !NumEnemy
 trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
 trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
 
 ; Kusarigama (débil) (cadena 2)
 [Statedef 1051]
@@ -853,13 +871,20 @@ sprpriority = 3
 [State 1051, Pegada a tu mano]
 type = BindToRoot
 trigger1 = 1
-pos = 96 + ifelse(252 > ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12) - 126, 126), -136
+pos = ifelse(Root, Anim = 1042, 58, 96) + 126, ifelse(Root, Anim = 1042, -156, -136)
 facing = 1
+ignorehitpause = 1
+
+[State 1051, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 126 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 126) / 126.0), 1
 ignorehitpause = 1
 
 [State 1051, Más allá del rival]
 type = AssertSpecial
-trigger1 = 126 >= ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12)
+trigger1 = 126 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
 flag = invisible
 ignorehitpause = 1
 
@@ -867,7 +892,12 @@ ignorehitpause = 1
 type = DestroySelf
 trigger1 = !NumEnemy
 trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
 trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
 
 ; Kusarigama (débil) (cadena 3)
 [Statedef 1052]
@@ -882,13 +912,20 @@ sprpriority = 3
 [State 1052, Pegada a tu mano]
 type = BindToRoot
 trigger1 = 1
-pos = 96 + ifelse(378 > ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12) - 126, 252), -136
+pos = ifelse(Root, Anim = 1042, 58, 96) + 252, ifelse(Root, Anim = 1042, -156, -136)
 facing = 1
+ignorehitpause = 1
+
+[State 1052, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 252 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 252) / 126.0), 1
 ignorehitpause = 1
 
 [State 1052, Más allá del rival]
 type = AssertSpecial
-trigger1 = 252 >= ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12)
+trigger1 = 252 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
 flag = invisible
 ignorehitpause = 1
 
@@ -896,7 +933,12 @@ ignorehitpause = 1
 type = DestroySelf
 trigger1 = !NumEnemy
 trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
 trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
 
 ; Kusarigama (débil) (cadena 4)
 [Statedef 1053]
@@ -911,13 +953,20 @@ sprpriority = 3
 [State 1053, Pegada a tu mano]
 type = BindToRoot
 trigger1 = 1
-pos = 96 + ifelse(504 > ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12) - 126, 378), -136
+pos = ifelse(Root, Anim = 1042, 58, 96) + 378, ifelse(Root, Anim = 1042, -156, -136)
 facing = 1
+ignorehitpause = 1
+
+[State 1053, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 378 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 378) / 126.0), 1
 ignorehitpause = 1
 
 [State 1053, Más allá del rival]
 type = AssertSpecial
-trigger1 = 378 >= ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12)
+trigger1 = 378 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
 flag = invisible
 ignorehitpause = 1
 
@@ -925,7 +974,12 @@ ignorehitpause = 1
 type = DestroySelf
 trigger1 = !NumEnemy
 trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
 trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
 
 ; Kusarigama (débil) (cadena 5)
 [Statedef 1054]
@@ -940,13 +994,20 @@ sprpriority = 3
 [State 1054, Pegada a tu mano]
 type = BindToRoot
 trigger1 = 1
-pos = 96 + ifelse(630 > ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12) - 126, 504), -136
+pos = ifelse(Root, Anim = 1042, 58, 96) + 504, ifelse(Root, Anim = 1042, -156, -136)
 facing = 1
+ignorehitpause = 1
+
+[State 1054, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 504 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 504) / 126.0), 1
 ignorehitpause = 1
 
 [State 1054, Más allá del rival]
 type = AssertSpecial
-trigger1 = 504 >= ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12)
+trigger1 = 504 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
 flag = invisible
 ignorehitpause = 1
 
@@ -954,7 +1015,12 @@ ignorehitpause = 1
 type = DestroySelf
 trigger1 = !NumEnemy
 trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
 trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
 
 ; Kusarigama (débil) (cadena 6)
 [Statedef 1055]
@@ -969,13 +1035,20 @@ sprpriority = 3
 [State 1055, Pegada a tu mano]
 type = BindToRoot
 trigger1 = 1
-pos = 96 + ifelse(756 > ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12) - 126, 630), -136
+pos = ifelse(Root, Anim = 1042, 58, 96) + 630, ifelse(Root, Anim = 1042, -156, -136)
 facing = 1
+ignorehitpause = 1
+
+[State 1055, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 630 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 630) / 126.0), 1
 ignorehitpause = 1
 
 [State 1055, Más allá del rival]
 type = AssertSpecial
-trigger1 = 630 >= ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12)
+trigger1 = 630 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
 flag = invisible
 ignorehitpause = 1
 
@@ -983,7 +1056,299 @@ ignorehitpause = 1
 type = DestroySelf
 trigger1 = !NumEnemy
 trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
 trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+; Kusarigama (débil) (cadena 7)
+[Statedef 1043]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1040
+velset = 0, 0
+sprpriority = 3
+
+[State 1043, Pegada a tu mano]
+type = BindToRoot
+trigger1 = 1
+pos = ifelse(Root, Anim = 1042, 58, 96) + 756, ifelse(Root, Anim = 1042, -156, -136)
+facing = 1
+ignorehitpause = 1
+
+[State 1043, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 756 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 756) / 126.0), 1
+ignorehitpause = 1
+
+[State 1043, Más allá del rival]
+type = AssertSpecial
+trigger1 = 756 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
+ignorehitpause = 1
+
+[State 1043, Llegó]
+type = DestroySelf
+trigger1 = !NumEnemy
+trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+; Kusarigama (débil) (cadena 8)
+[Statedef 1044]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1040
+velset = 0, 0
+sprpriority = 3
+
+[State 1044, Pegada a tu mano]
+type = BindToRoot
+trigger1 = 1
+pos = ifelse(Root, Anim = 1042, 58, 96) + 882, ifelse(Root, Anim = 1042, -156, -136)
+facing = 1
+ignorehitpause = 1
+
+[State 1044, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 882 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 882) / 126.0), 1
+ignorehitpause = 1
+
+[State 1044, Más allá del rival]
+type = AssertSpecial
+trigger1 = 882 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
+ignorehitpause = 1
+
+[State 1044, Llegó]
+type = DestroySelf
+trigger1 = !NumEnemy
+trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+; Kusarigama (débil) (cadena 9)
+[Statedef 1045]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1040
+velset = 0, 0
+sprpriority = 3
+
+[State 1045, Pegada a tu mano]
+type = BindToRoot
+trigger1 = 1
+pos = ifelse(Root, Anim = 1042, 58, 96) + 1008, ifelse(Root, Anim = 1042, -156, -136)
+facing = 1
+ignorehitpause = 1
+
+[State 1045, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1008 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1008) / 126.0), 1
+ignorehitpause = 1
+
+[State 1045, Más allá del rival]
+type = AssertSpecial
+trigger1 = 1008 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
+ignorehitpause = 1
+
+[State 1045, Llegó]
+type = DestroySelf
+trigger1 = !NumEnemy
+trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+; Kusarigama (débil) (cadena 10)
+[Statedef 1046]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1040
+velset = 0, 0
+sprpriority = 3
+
+[State 1046, Pegada a tu mano]
+type = BindToRoot
+trigger1 = 1
+pos = ifelse(Root, Anim = 1042, 58, 96) + 1134, ifelse(Root, Anim = 1042, -156, -136)
+facing = 1
+ignorehitpause = 1
+
+[State 1046, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1134 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1134) / 126.0), 1
+ignorehitpause = 1
+
+[State 1046, Más allá del rival]
+type = AssertSpecial
+trigger1 = 1134 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
+ignorehitpause = 1
+
+[State 1046, Llegó]
+type = DestroySelf
+trigger1 = !NumEnemy
+trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+; Kusarigama (débil) (cadena 11)
+[Statedef 1047]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1040
+velset = 0, 0
+sprpriority = 3
+
+[State 1047, Pegada a tu mano]
+type = BindToRoot
+trigger1 = 1
+pos = ifelse(Root, Anim = 1042, 58, 96) + 1260, ifelse(Root, Anim = 1042, -156, -136)
+facing = 1
+ignorehitpause = 1
+
+[State 1047, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1260 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1260) / 126.0), 1
+ignorehitpause = 1
+
+[State 1047, Más allá del rival]
+type = AssertSpecial
+trigger1 = 1260 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
+ignorehitpause = 1
+
+[State 1047, Llegó]
+type = DestroySelf
+trigger1 = !NumEnemy
+trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+; Kusarigama (débil) (cadena 12)
+[Statedef 1048]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1040
+velset = 0, 0
+sprpriority = 3
+
+[State 1048, Pegada a tu mano]
+type = BindToRoot
+trigger1 = 1
+pos = ifelse(Root, Anim = 1042, 58, 96) + 1386, ifelse(Root, Anim = 1042, -156, -136)
+facing = 1
+ignorehitpause = 1
+
+[State 1048, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1386 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1386) / 126.0), 1
+ignorehitpause = 1
+
+[State 1048, Más allá del rival]
+type = AssertSpecial
+trigger1 = 1386 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
+ignorehitpause = 1
+
+[State 1048, Llegó]
+type = DestroySelf
+trigger1 = !NumEnemy
+trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+; Kusarigama (débil) (cadena 13)
+[Statedef 1049]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1040
+velset = 0, 0
+sprpriority = 3
+
+[State 1049, Pegada a tu mano]
+type = BindToRoot
+trigger1 = 1
+pos = ifelse(Root, Anim = 1042, 58, 96) + 1512, ifelse(Root, Anim = 1042, -156, -136)
+facing = 1
+ignorehitpause = 1
+
+[State 1049, Hasta el rival]
+type = AngleDraw
+trigger1 = 1
+value = 0
+scale = ifelse(cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1512 >= 126, 1, (cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)) - 1512) / 126.0), 1
+ignorehitpause = 1
+
+[State 1049, Más allá del rival]
+type = AssertSpecial
+trigger1 = 1512 >= cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12))
+flag = invisible
+ignorehitpause = 1
+
+[State 1049, Llegó]
+type = DestroySelf
+trigger1 = !NumEnemy
+trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
 
 ; Kusarigama (débil) (punta enganchada )
 [Statedef 1056]
@@ -998,15 +1363,68 @@ sprpriority = 3
 [State 1056, Pegada a tu mano]
 type = BindToRoot
 trigger1 = 1
-pos = 96 + ((EnemyNear, Pos X - Root, Pos X) * Root, facing - 96 - 12), -136
+pos = ifelse(Root, Anim = 1042, 58, 96) + cond(Root, NumProjID(1000) > 0, ((Root, ProjVar(1000, 0, pos x) - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96)), ((EnemyNear, Pos X - Root, Pos X) * Root, facing - ifelse(Root, Anim = 1042, 58, 96) - 12)), ifelse(Root, Anim = 1042, -156, -136)
 facing = 1
+ignorehitpause = 1
+
+[State 1056, Suelta]
+type = AssertSpecial
+trigger1 = Root, NumProjID(1000) > 0
+flag = invisible
 ignorehitpause = 1
 
 [State 1056, Llegó]
 type = DestroySelf
 trigger1 = !NumEnemy
 trigger2 = Time > 2
+trigger2 = Root, NumProjID(1000) = 0
 trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(Root, ProjHitTime(1000) = [0, 3])
+trigger3 = Time > 2
+trigger3 = Root, StateNo != 1057
+trigger3 = !(Root, StateNo = [1000, 1003])
+
+;---------------------------------------------------------------------------
+; Kusarigama (débil) (aguanta la cadena)
+[Statedef 1057]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+anim = 1000
+sprpriority = 2
+
+[State 1057, Aguanta la cadena]
+type = ChangeAnim
+trigger1 = Anim = 1000
+value = 1000
+elem = 5
+ignorehitpause = 1
+
+[State 1057, Sin moverse]
+type = VelSet
+trigger1 = 1
+x = 0
+y = 0
+
+[State 1057, Jala la cadena]
+type = ChangeAnim
+trigger1 = Anim != 1042
+trigger1 = NumEnemy
+trigger1 = EnemyNear, StateNo = 890
+trigger1 = EnemyNear, Time >= 54
+value = 1042
+
+[State 1057, Terminó]
+type = ChangeState
+trigger1 = !NumEnemy
+trigger2 = NumProjID(1000) = 0
+trigger2 = EnemyNear, StateNo != 890
+trigger2 = !(ProjHitTime(1000) = [0, 3])
+trigger3 = Time >= 600
+value = 0
+ctrl = 1
 
 ;---------------------------------------------------------------------------
 ; Kusarigama (débil)

@@ -39,8 +39,8 @@ Fighter Factory, pero pensado para que **cualquiera** pueda hacer un personaje:
   acabas: **cae derrotado, sale volando, se quema, se congela o lo electrocutas**, con el escenario oscuro. Si
   no llegas a tiempo, cae derrotado normal. La computadora también lo hace.
 - ✨ **Al pegar, además:** cualquier especial puede **congelar** al rival (se queda quieto y azul), **traerlo
-  hacia ti** (como un arpón: se queda enganchado el tiempo que digas, con la cadena a la vista, y luego lo
-  traes), **dejarlo mareado** o **robarle vida**.
+  hacia ti** (como un arpón: se queda enganchado el tiempo que digas, con la cadena a la vista mientras la aguantas sin
+  moverte, y luego la jalas y lo traes), **dejarlo mareado** o **robarle vida**.
 - 🎮 **Controles estilo Mortal Kombat** (en «👊 Golpes»): solo puño y patada débil y fuerte, un botón para
   **bloquear** y otro para **correr**, y agachado + puño fuerte es un **gancho** que lanza al rival bien alto.
 - 🦘 Especiales nuevos: **salta fuera de la pantalla y cae encima del rival**, y **sale por un lado de la

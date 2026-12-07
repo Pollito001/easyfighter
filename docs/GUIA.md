@@ -102,7 +102,9 @@ sonido, a quién le pega.
 > En cualquier especial, **«Al pegar, además»** (en «⚙ Ajustes») lo congela, lo trae hacia ti, lo marea o le
 > roba vida. Con «lo trae hacia ti», **«Espera antes de traerlo»** dice cuánto se queda enganchado (60 = 1
 > segundo), y en la pestaña «Proyectil» puedes ponerle **«La cadena»** y **«La punta enganchada»**: se ven
-> uniéndolos hasta que llega.
+> saliendo de tu mano desde que lo lanzas, y uniéndolos hasta que llega. Tu personaje no se mueve hasta que
+> el proyectil sale de la pantalla, lo bloquean o llega el rival: aguanta la cadena en el último cuadro
+> del especial y, si le pones **«Jalando la cadena»**, cambia a esa animación justo antes de traerlo.
 
 - **Datos:** nombre, **comando** (↓↘→, →↓↘, cargar…, o crea uno tuyo con 🎮), botón, **qué hace**
   (proyectil, golpe en el lugar, embestida, gancho, agarre, contraataque…), daño y su voz.

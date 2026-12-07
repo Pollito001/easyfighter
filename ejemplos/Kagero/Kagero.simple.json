@@ -1034,10 +1034,6 @@
     [
      1000,
      4
-    ],
-    [
-     1000,
-     5
     ]
    ],
    "time": 4,
@@ -1055,16 +1051,12 @@
    "proj": {
     "frames": [
      [
-      1070,
-      0
-     ],
-     [
-      1070,
+      1071,
       1
      ]
     ],
     "time": 3,
-    "group": 1070
+    "group": 1071
    },
    "proj_hit": {},
    "pause": 2,
@@ -1096,7 +1088,20 @@
     "time": 3,
     "group": 1071
    },
-   "_mk": true
+   "pull_anim": {
+    "frames": [
+     [
+      1000,
+      5
+     ],
+     [
+      1072,
+      0
+     ]
+    ],
+    "time": 4,
+    "group": 1072
+   }
   },
   {
    "name": "Niebla helada",
@@ -1196,7 +1201,7 @@
    "state": 1100,
    "pull_rope": {},
    "pull_tip": {},
-   "_mk": true
+   "pull_anim": {}
   },
   {
    "name": "Sombra",
@@ -1249,7 +1254,7 @@
    "state": 1200,
    "pull_rope": {},
    "pull_tip": {},
-   "_mk": true
+   "pull_anim": {}
   },
   {
    "name": "Caída del cielo",
@@ -1300,7 +1305,7 @@
    "state": 1300,
    "pull_rope": {},
    "pull_tip": {},
-   "_mk": true
+   "pull_anim": {}
   },
   {
    "name": "Llamarada",
@@ -1355,7 +1360,7 @@
    "state": 1400,
    "pull_rope": {},
    "pull_tip": {},
-   "_mk": true
+   "pull_anim": {}
   },
   {
    "name": "Escarcha",
@@ -1453,7 +1458,7 @@
    "state": 1500,
    "pull_rope": {},
    "pull_tip": {},
-   "_mk": true
+   "pull_anim": {}
   }
  ],
  "voices": {},
@@ -1475,6 +1480,7 @@
   1000,
   1040,
   1041,
+  1042,
   1050,
   1100,
   1150,

@@ -1630,7 +1630,11 @@ class SpecialCard(QFrame):
                  'engancharlo, este dibujo se repite desde tu mano hasta el rival y se ve hasta que llega. Dibújala '
                  'acostada hacia la derecha, empezando en el borde izquierdo.', 40),
                 ("pull_tip", 'La punta enganchada', 'Opcional: va clavada en el rival mientras lo traes (por '
-                 'ejemplo, la hoja del arpón).', 41)):
+                 'ejemplo, la hoja del arpón).', 41),
+                ("pull_anim", 'Jalando la cadena', 'Opcional, para «Lo trae hacia ti»: al engancharlo, tu personaje '
+                 'se queda quieto aguantando la cadena en el último cuadro del especial y, justo antes de traerlo, '
+                 'cambia a esta animación (se queda en su último cuadro hasta que llega). No se puede mover mientras '
+                 'tanto.', 42)):
             col = QVBoxLayout()
             lab = title_label(tr(title))
             lab.setToolTip(tr(tip))

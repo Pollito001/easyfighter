@@ -2278,5 +2278,15 @@
  "La cadena (se repite hasta el rival)": "La chaîne (se répète jusqu'à l'adversaire)",
  "La punta enganchada": "La pointe accrochée",
  "Opcional, para «Lo trae hacia ti»: al engancharlo, este dibujo se repite desde tu mano hasta el rival y se ve hasta que llega. Dibújala acostada hacia la derecha, empezando en el borde izquierdo.": "Facultatif, pour « L'attire vers toi » : une fois accroché, ce dessin se répète de ta main jusqu'à l'adversaire et se voit jusqu'à ce qu'il arrive. Dessine-la couchée vers la droite, en partant du bord gauche.",
- "Opcional: va clavada en el rival mientras lo traes (por ejemplo, la hoja del arpón).": "Facultatif : plantée dans l'adversaire pendant que tu l'attires (par exemple, la lame du harpon)."
+ "Opcional: va clavada en el rival mientras lo traes (por ejemplo, la hoja del arpón).": "Facultatif : plantée dans l'adversaire pendant que tu l'attires (par exemple, la lame du harpon).",
+ "Aguanta la cadena": "Tient la chaîne",
+ "aguanta la cadena": "tient la chaîne",
+ "Jala la cadena": "Tire la chaîne",
+ "jalando la cadena": "en tirant la chaîne",
+ "Jalando la cadena": "En tirant la chaîne",
+ "Opcional, para «Lo trae hacia ti»: al engancharlo, tu personaje se queda quieto aguantando la cadena en el último cuadro del especial y, justo antes de traerlo, cambia a esta animación (se queda en su último cuadro hasta que llega). No se puede mover mientras tanto.": "Facultatif, pour « L'attire vers toi » : une fois accroché, ton personnage reste immobile en tenant la chaîne sur la dernière image du spécial et, juste avant de l'attirer, passe à cette animation (il reste sur sa dernière image jusqu'à ce qu'il arrive). Il ne peut pas bouger pendant ce temps.",
+ "Hasta el rival": "Jusqu'à l'adversaire",
+ "Terminó": "Terminé",
+ "al piso": "au sol",
+ "quieto": "immobile"
 }

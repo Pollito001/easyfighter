@@ -168,11 +168,21 @@ def mk_controls_states(cfg, g, al, commands, ent_off, k, tr=lambda s: s):
         f"[State -1, SM: {tr('Correr con el botón')}]", "type = ChangeState", "value = 100",
         'triggerall = command = "sm_runbtn"', 'triggerall = command = "holdfwd"', "trigger1 = statetype = S",
         "trigger1 = ctrl", "trigger1 = StateNo != 100"]) + "\n")
+    ent_off.append(back_to_floor("105, 106", tr("Salto hacia atrás"), tr))
     ent_off.append("\n".join([
         # → → ya no corre, y al soltar el botón deja de correr; ← ← tampoco salta hacia atrás
         f"[State -1, SM: {tr('Correr solo con el botón')}]", "type = ChangeState", "trigger1 = StateNo = 100",
         'trigger1 = command != "sm_runbtn"', "trigger1 = AILevel = 0", "trigger2 = StateNo = [105, 106]",
         "value = 0", "ctrl = 1"]) + "\n")
+
+
+def back_to_floor(states, label, tr):
+    """Antes de sacarlo de un estado que el juego ya empezó (el salto hacia atrás de ← ← le da velocidad hacia
+    arriba en su primer tick): lo pone otra vez en el piso, si no se queda flotando un poquito más cada vez."""
+    return "\n".join([f"[State -1, SM: {label} ({tr('al piso')})]", "type = PosSet", f"trigger1 = StateNo = [{states}]",
+                      "trigger1 = Pos Y < 0", "y = 0", "ignorehitpause = 1", "",
+                      f"[State -1, SM: {label} ({tr('quieto')})]", "type = VelSet", f"trigger1 = StateNo = [{states}]",
+                      "y = 0", "ignorehitpause = 1"]) + "\n"
 
 
 def normal_key(pos, button):
@@ -349,7 +359,12 @@ def _fill(d):
 
 
 def save_config(def_path, cfg):
-    config_path(def_path).write_text(json.dumps(cfg, indent=1, ensure_ascii=False), encoding="utf-8")
+    # las marcas internas («_mk», «_n»…) no se guardan
+    out = dict(cfg)
+    if isinstance(cfg.get("specials"), list):
+        out["specials"] = [{k_: v_ for k_, v_ in sp.items() if not k_.startswith("_")} if isinstance(sp, dict)
+                           else sp for sp in cfg["specials"]]
+    config_path(def_path).write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- armar acciones
@@ -1838,12 +1853,42 @@ def add_fatal_guard(text, fstate, skip):
     return "\n".join(out)
 
 
-ROPE_SEGS = 6                   # cuántas veces se repite el dibujo de la cadena (hasta el rival)
+ROPE_SEGS = 13                  # cuántas veces se repite el dibujo de la cadena (hasta el rival)
+# números (sumados al del especial) de los pedazos de la cadena y de la punta; 57 = «aguanta la cadena»
+ROPE_OFFS = tuple(range(50, 56)) + tuple(range(43, 50))
+ROPE_TIP = 56
+HOLD_OFF = 57
 
 
-def rope_states(sp, n, lbl, px, py, k, tr, pull_state, sprites, g):
-    """«Lo trae hacia ti» con cadena: al engancharlo, la cadena (repetida) va de tu mano hasta el rival y la
-    punta queda clavada en él, hasta que llega. Devuelve (estados, entradas del -1)."""
+def pull_hand(sp, sprites):
+    """Dónde queda la mano en el último cuadro de «Jalando la cadena» (relativo al eje), o None: lo que más
+    sale hacia adelante en la parte de arriba del cuerpo (no los pies)."""
+    import numpy as np
+    pk = _frames(sp.get("pull_anim") or {})
+    spr = sprites.get(pk[-1]) if pk else None
+    if spr is None:
+        return None
+    try:
+        a = spr.pixels()
+        al = a[..., 3] > 0 if a.ndim == 3 else a > 0
+    except Exception:
+        return None
+    rows = np.nonzero(al.any(axis=1))[0]
+    if not len(rows):
+        return None
+    top = rows[0]
+    up = al[top:top + max(1, int((rows[-1] - top) * 0.6))]
+    cols = np.nonzero(up.any(axis=0))[0]
+    if not len(cols):
+        return None
+    x = cols[-1]
+    ys = np.nonzero(up[:, max(0, x - 3):x + 1].any(axis=1))[0] + top
+    return (int(x - spr.x), int(round(ys.mean())) - int(spr.y))
+
+
+def rope_states(sp, n, lbl, px, py, k, tr, pull_state, sprites, g, hand=None):
+    """«Lo trae hacia ti» con cadena: desde que lanza, la cadena (repetida) va de tu mano hasta el proyectil;
+    al engancharlo, hasta el rival (con la punta clavada en él) hasta que llega. Devuelve (estados, entradas)."""
     rk, tk = _frames(sp.get("pull_rope") or {}), _frames(sp.get("pull_tip") or {})
     w = 1
     if rk:
@@ -1862,34 +1907,92 @@ def rope_states(sp, n, lbl, px, py, k, tr, pull_state, sprites, g):
         for f in a.frames:
             f.clsn1, f.clsn2 = [], []
         g.actions.append(a)
-    # hasta dónde: de la mano al rival (un poquito antes de su centro)
-    dist = f"((EnemyNear, Pos X - Root, Pos X) * Root, facing - {px} - {round(6 * k)})"
-    gone = ["trigger1 = !NumEnemy", "trigger2 = Time > 2", f"trigger2 = EnemyNear, StateNo != {pull_state}"]
+    px0, py0 = px, py
+    if hand:
+        # mientras jala la cadena, sale de donde queda su mano
+        px = f"ifelse(Root, Anim = {n + 42}, {hand[0]}, {px})"
+        py = f"ifelse(Root, Anim = {n + 42}, {hand[1]}, {py})"
+    # hasta dónde: de la mano al proyectil mientras vuela; después, al rival (un poquito antes de su centro)
+    fly = f"((Root, ProjVar({n}, 0, pos x) - Root, Pos X) * Root, facing - {px})"
+    hooked = f"((EnemyNear, Pos X - Root, Pos X) * Root, facing - {px} - {round(6 * k)})"
+    # cond: solo mira el proyectil si existe (ifelse calcula los dos lados y el juego avisa en la consola)
+    dist = f"cond(Root, NumProjID({n}) > 0, {fly}, {hooked})"
+    hold = n + HOLD_OFF
+    mine = f"Root, StateNo = [{n}, {n + 3}]"
+    gone = ["trigger1 = !NumEnemy",
+            # no hay proyectil ni rival enganchado (bloqueado, salió de la pantalla o ya llegó)
+            "trigger2 = Time > 2", f"trigger2 = Root, NumProjID({n}) = 0",
+            f"trigger2 = EnemyNear, StateNo != {pull_state}", f"trigger2 = !(Root, ProjHitTime({n}) = [0, 3])",
+            # a tu personaje le pegaron
+            "trigger3 = Time > 2", f"trigger3 = Root, StateNo != {hold}", f"trigger3 = !({mine})"]
     out, ents = [], []
-    parts = ([(i, n + 50 + i) for i in range(ROPE_SEGS)] if rk else []) + ([("tip", n + 50 + ROPE_SEGS)] if tk else [])
+    parts = ([(i, n + o) for i, o in enumerate(ROPE_OFFS)] if rk else []) + ([("tip", n + ROPE_TIP)] if tk else [])
     for i, st in parts:
         tip = i == "tip"
-        if tip:
-            pos = f"{px} + {dist}, {py}"
-        else:
-            # la última se corre hacia atrás para no pasarse del rival
-            pos = f"{px} + ifelse({i * w + w} > {dist}, {dist} - {w}, {i * w}), {py}"
+        pos = f"{px} + {dist}, {py}" if tip else f"{px} + {i * w}, {py}"
         out += [f"; {lbl} ({tr('punta enganchada') if tip else tr('cadena')} {'' if tip else i + 1})",
                 f"[Statedef {st}]", "type = A", "movetype = I", "physics = N", "ctrl = 0",
                 f"anim = {n + 41 if tip else n + 40}", "velset = 0, 0", "sprpriority = 3", "",
                 f"[State {st}, {tr('Pegada a tu mano')}]", "type = BindToRoot", "trigger1 = 1", f"pos = {pos}",
                 "facing = 1", "ignorehitpause = 1", ""]
-        if not tip and i > 0:
-            out += [f"[State {st}, {tr('Más allá del rival')}]", "type = AssertSpecial",
+        if tip:
+            # mientras vuela se ve el proyectil
+            out += [f"[State {st}, {tr('Suelta')}]", "type = AssertSpecial", f"trigger1 = Root, NumProjID({n}) > 0",
+                    "flag = invisible", "ignorehitpause = 1", ""]
+        else:
+            # el último pedazo se encoge para no pasarse; los que quedan más allá no se ven
+            out += [f"[State {st}, {tr('Hasta el rival')}]", "type = AngleDraw", "trigger1 = 1", "value = 0",
+                    f"scale = ifelse({dist} - {i * w} >= {w}, 1, ({dist} - {i * w}) / {w}.0), 1",
+                    "ignorehitpause = 1", "",
+                    f"[State {st}, {tr('Más allá del rival')}]", "type = AssertSpecial",
                     f"trigger1 = {i * w} >= {dist}", "flag = invisible", "ignorehitpause = 1", ""]
         out += [f"[State {st}, {tr('Llegó')}]", "type = DestroySelf"] + gone + [""]
-        hid = st
         ents.append("\n".join([
-            f"[State -1, SM: {lbl} ({tr('cadena')})]", "type = Helper", f"trigger1 = ProjHitTime({n}) = [0, 2]",
-            f"trigger1 = NumHelper({hid}) = 0", "helpertype = normal", f'name = "{lbl}"', f"ID = {hid}",
-            f"stateno = {st}", f"pos = {px}, {py}", "postype = p1", "facing = 1", "keyctrl = 0", "ownpal = 1",
+            f"[State -1, SM: {lbl} ({tr('cadena')})]", "type = Helper", f"triggerall = NumHelper({st}) = 0",
+            f"trigger1 = NumProjID({n}) > 0", f"trigger1 = StateNo = [{n}, {n + 3}]",
+            f"trigger2 = ProjHitTime({n}) = [0, 2]", "trigger2 = NumEnemy",
+            f"trigger2 = EnemyNear, StateNo = {pull_state}", "helpertype = normal", f'name = "{lbl}"', f"ID = {st}",
+            f"stateno = {st}", f"pos = {px0}, {py0}", "postype = p1", "facing = 1", "keyctrl = 0", "ownpal = 1",
             "ignorehitpause = 1"]) + "\n")
     return "\n".join(out), ents
+
+
+def hold_states(sp, n, lbl, nf, pull_state, wait, k, tr, sprites, g):
+    """«Lo trae hacia ti» con proyectil: después de lanzarlo te quedas quieto en el último cuadro del especial
+    (aguantando la cadena) hasta que el proyectil sale de la pantalla, lo bloquean o terminas de traerlo; justo
+    antes de traerlo cambias a «Jalando la cadena». Devuelve (estado, entrada del -1)."""
+    st = n + HOLD_OFF
+    pk = _frames(sp.get("pull_anim") or {})
+    lead = 0
+    if pk:
+        t_ = (sp.get("pull_anim") or {}).get("time", 3)
+        a = make_action(n + 42, f"{lbl} ({tr('jalando la cadena')})", pk, t_, "hold", sprites)
+        for f in a.frames:
+            f.clsn1 = []
+        g.actions.append(a)
+        lead = min(wait, max(6, min(30, sum(f.time for f in a.frames[:-1]) or 6)))
+    on = ["trigger1 = NumEnemy", f"trigger1 = EnemyNear, StateNo = {pull_state}"]
+    lines = [f"; {lbl} ({tr('aguanta la cadena')})", f"[Statedef {st}]", "type = S", "movetype = I",
+             "physics = S", "ctrl = 0", "velset = 0, 0", f"anim = {n}", "sprpriority = 2", "",
+             f"[State {st}, {tr('Aguanta la cadena')}]", "type = ChangeAnim", f"trigger1 = Anim = {n}",
+             f"value = {n}", f"elem = {max(1, nf)}", "ignorehitpause = 1", "",
+             f"[State {st}, {tr('Sin moverse')}]", "type = VelSet", "trigger1 = 1", "x = 0", "y = 0", ""]
+    if pk:
+        lines += [f"[State {st}, {tr('Jala la cadena')}]", "type = ChangeAnim", f"trigger1 = Anim != {n + 42}"] + \
+                 on + [f"trigger1 = EnemyNear, Time >= {wait - lead}", f"value = {n + 42}", ""]
+    lines += [f"[State {st}, {tr('Terminó')}]", "type = ChangeState", "trigger1 = !NumEnemy",
+              # no hay proyectil ni rival enganchado: salió de la pantalla, lo bloquearon o ya llegó
+              f"trigger2 = NumProjID({n}) = 0", f"trigger2 = EnemyNear, StateNo != {pull_state}",
+              f"trigger2 = !(ProjHitTime({n}) = [0, 3])", "trigger3 = Time >= 600", "value = 0", "ctrl = 1", ""]
+    ent = "\n".join([
+        f"[State -1, SM: {lbl} ({tr('aguanta la cadena')})]", "type = ChangeState",
+        f"triggerall = StateNo != {st}", "triggerall = MoveType != H", "triggerall = Alive",
+        # lo enganchó (aunque todavía esté en el especial)
+        f"trigger1 = ProjHitTime({n}) = [0, 2]"] + on + [
+        # terminó el especial y el proyectil sigue volando: se queda quieto esperándolo
+        f"trigger2 = StateNo = [{n}, {n + 3}]", "trigger2 = AnimTime = 0", f"trigger2 = NumProjID({n}) > 0",
+        f"value = {st}", "ctrl = 0"]) + "\n"
+    return "\n".join(lines), ent
 
 
 def onhit_key(sp):
@@ -2402,10 +2505,12 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
         jump_ = not conv and sp.get("type") in ("stomp", "wrap")
         rope_ = not conv and not beam_ and sp.get("type") == "proj" and (spec(sp, "onhit") or "none") == "pull" \
             and bool(_frames(sp.get("pull_rope") or {}) or _frames(sp.get("pull_tip") or {}))
+        hold_ = not conv and not beam_ and sp.get("type") == "proj" and (spec(sp, "onhit") or "none") == "pull"
         n = al.get(sp.get("state"), base, (0, 1, 2, 3, 10, 20, 21) + ((30, 31, 32) if beam_ else ()) +
-                   ((11, 12, 13, 14, 15, 16, 17) if jump_ else ()) + (tuple(range(50, 50 + ROPE_SEGS + 1)) if rope_ else ()),
+                   ((11, 12, 13, 14, 15, 16, 17) if jump_ else ()) + (ROPE_OFFS + (ROPE_TIP,) if rope_ else ()) +
+                   ((HOLD_OFF,) if hold_ else ()),
                    (0, 5, 50, 60) + tuple(range(70, 90)) + ((30, 31, 32) + tuple(range(90, 99)) if beam_ else ()) +
-                   ((40, 41) if rope_ else ()))
+                   ((40, 41) if rope_ else ()) + ((42,) if hold_ else ()))
         if n is None:
             g.problems.append(sp.get("name", "?"))
             sp["_n"] = None
@@ -3085,9 +3190,18 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             if rope_ and v == (1 if 1 in versions else versions[0]) and fx_states.get(onhit_key(sp)):
                 # la cadena que lo une contigo mientras lo traes
                 rx, ry = round(prm["px"] * scale), round(prm["py"] * scale)
-                rs, rents = rope_states(sp, n, lbl, rx, ry, k, tr, fx_states[onhit_key(sp)], sprites, g)
+                ph = pull_hand(sp, sprites)
+                ph = (round(ph[0] * scale), round(ph[1] * scale)) if ph else None
+                rs, rents = rope_states(sp, n, lbl, rx, ry, k, tr, fx_states[onhit_key(sp)], sprites, g, ph)
                 g.states.append(rs)
                 ent_rep.extend(rents)
+            if beam_info is None and typ == "proj" and (spec(sp, "onhit") or "none") == "pull" and \
+                    v == (1 if 1 in versions else versions[0]) and fx_states.get(onhit_key(sp)):
+                # al engancharlo se queda aguantando la cadena y la jala; no se mueve hasta que llega
+                hs, hent = hold_states(sp, n, lbl, len(keys), fx_states[onhit_key(sp)], onhit_key(sp)[1], k, tr,
+                                       sprites, g)
+                g.states.append(hs)
+                ent_rep.append(hent)
             if drain and proj and beam_info is None and v == (1 if 1 in versions else versions[0]):
                 # el proyectil pega cuando el personaje ya hizo otra cosa: lo vigila el estado -1
                 ent_rep.append("\n".join([
@@ -3530,6 +3644,8 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                                      ("hop", "105, 106", "0", tr("Salto hacia atrás")),
                                      ("air_recover", "5200, 5210", "5050", tr("Recuperarse en el aire"))):
         if is_off(cfg, key):
+            if key == "hop":
+                ent_off.append(back_to_floor(states, _lbl(label), tr))
             ent_off.append("\n".join([
                 f"[State -1, SM: {_lbl(label)} ({tr('apagado')})]", "type = ChangeState",
                 f"trigger1 = StateNo = [{states}]", f"value = {back}"] + (["ctrl = 1"] if back == "0" else [])) + "\n")

@@ -101,7 +101,9 @@ boxes, sound, who it can hit.
 > On any special, **«On hit, also»** (in «⚙ Settings») freezes them, pulls them toward you, makes them dizzy
 > or steals life. With «pulls them toward you», **«Wait before pulling»** sets how long they stay hooked (60 =
 > 1 second), and in the «Projectile» tab you can set **«The chain»** and **«The hooked tip»**: they're seen
-> linking you until they arrive.
+> coming out of your hand from the moment you throw it, and linking you until they arrive. Your character can't
+> move until the projectile leaves the screen, gets blocked or the opponent arrives: they hold the chain on the special's last
+> frame and, if you set **«Pulling the chain»**, switch to that animation just before pulling them in.
 
 - **Data:** name, **command** (↓↘→, →↓↘, charge…, or make your own with 🎮), button, **what it does**
   (projectile, hit in place, rush, uppercut, special throw, counter…), damage and its voice.

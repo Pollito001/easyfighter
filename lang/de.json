@@ -2278,5 +2278,15 @@
  "La cadena (se repite hasta el rival)": "Die Kette (wiederholt sich bis zum Gegner)",
  "La punta enganchada": "Die eingehakte Spitze",
  "Opcional, para «Lo trae hacia ti»: al engancharlo, este dibujo se repite desde tu mano hasta el rival y se ve hasta que llega. Dibújala acostada hacia la derecha, empezando en el borde izquierdo.": "Optional, für «Zieht ihn zu dir»: beim Einhaken wiederholt sich diese Zeichnung von deiner Hand bis zum Gegner und ist zu sehen, bis er ankommt. Zeichne sie liegend nach rechts, beginnend am linken Rand.",
- "Opcional: va clavada en el rival mientras lo traes (por ejemplo, la hoja del arpón).": "Optional: steckt im Gegner, während du ihn heranziehst (zum Beispiel die Klinge der Harpune)."
+ "Opcional: va clavada en el rival mientras lo traes (por ejemplo, la hoja del arpón).": "Optional: steckt im Gegner, während du ihn heranziehst (zum Beispiel die Klinge der Harpune).",
+ "Aguanta la cadena": "Hält die Kette",
+ "aguanta la cadena": "hält die Kette",
+ "Jala la cadena": "Zieht an der Kette",
+ "jalando la cadena": "zieht an der Kette",
+ "Jalando la cadena": "Zieht an der Kette",
+ "Opcional, para «Lo trae hacia ti»: al engancharlo, tu personaje se queda quieto aguantando la cadena en el último cuadro del especial y, justo antes de traerlo, cambia a esta animación (se queda en su último cuadro hasta que llega). No se puede mover mientras tanto.": "Optional, für «Zieht ihn zu dir»: beim Einhaken bleibt deine Figur stehen und hält die Kette im letzten Bild des Spezialmoves; kurz bevor sie ihn heranzieht, wechselt sie zu dieser Animation (bleibt im letzten Bild, bis er ankommt). Sie kann sich währenddessen nicht bewegen.",
+ "Hasta el rival": "Bis zum Gegner",
+ "Terminó": "Fertig",
+ "al piso": "auf den Boden",
+ "quieto": "still"
 }

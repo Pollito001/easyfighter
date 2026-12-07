@@ -14,8 +14,10 @@ Botones (controles estilo Mortal Kombat)
   ↓ + z = gancho: lanza al rival bien alto
 
 Especiales (con el botón débil o el fuerte)
-  Kusarigama (hoz con cadena) ..... ← ← → + puño    lo engancha: queda clavado un segundo, la cadena
-                                                    los une, y luego lo trae hacia ti
+  Kusarigama (hoz con cadena) ..... ← ← → + puño    la cadena sale de tu mano; si lo engancha,
+                                                    la aguantas un segundo, la jalas y te lo trae.
+                                                    No te mueves hasta que la hoz sale de la
+                                                    pantalla, la bloquean o llega el rival
   Niebla helada ................... ↓ → ← + puño    lo congela un momento
   Sombra .......................... ↓↙← + patada    sale por atrás y aparece por el otro lado
   Caída del cielo ................. ↓ ↓ + patada    salta fuera de la pantalla y le cae encima

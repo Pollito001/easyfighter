@@ -291,6 +291,19 @@ trigger1 = statetype = S
 trigger1 = ctrl
 trigger1 = StateNo != 100
 
+[State -1, SM: Salto hacia atrás (al piso)]
+type = PosSet
+trigger1 = StateNo = [105, 106]
+trigger1 = Pos Y < 0
+y = 0
+ignorehitpause = 1
+
+[State -1, SM: Salto hacia atrás (quieto)]
+type = VelSet
+trigger1 = StateNo = [105, 106]
+y = 0
+ignorehitpause = 1
+
 [State -1, SM: Correr solo con el botón]
 type = ChangeState
 trigger1 = StateNo = 100
@@ -555,8 +568,12 @@ trigger1 = p2movetype != H
 
 [State -1, SM: Kusarigama (débil) (cadena)]
 type = Helper
-trigger1 = ProjHitTime(1000) = [0, 2]
-trigger1 = NumHelper(1050) = 0
+triggerall = NumHelper(1050) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
 helpertype = normal
 name = "Kusarigama (débil)"
 ID = 1050
@@ -570,8 +587,12 @@ ignorehitpause = 1
 
 [State -1, SM: Kusarigama (débil) (cadena)]
 type = Helper
-trigger1 = ProjHitTime(1000) = [0, 2]
-trigger1 = NumHelper(1051) = 0
+triggerall = NumHelper(1051) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
 helpertype = normal
 name = "Kusarigama (débil)"
 ID = 1051
@@ -585,8 +606,12 @@ ignorehitpause = 1
 
 [State -1, SM: Kusarigama (débil) (cadena)]
 type = Helper
-trigger1 = ProjHitTime(1000) = [0, 2]
-trigger1 = NumHelper(1052) = 0
+triggerall = NumHelper(1052) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
 helpertype = normal
 name = "Kusarigama (débil)"
 ID = 1052
@@ -600,8 +625,12 @@ ignorehitpause = 1
 
 [State -1, SM: Kusarigama (débil) (cadena)]
 type = Helper
-trigger1 = ProjHitTime(1000) = [0, 2]
-trigger1 = NumHelper(1053) = 0
+triggerall = NumHelper(1053) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
 helpertype = normal
 name = "Kusarigama (débil)"
 ID = 1053
@@ -615,8 +644,12 @@ ignorehitpause = 1
 
 [State -1, SM: Kusarigama (débil) (cadena)]
 type = Helper
-trigger1 = ProjHitTime(1000) = [0, 2]
-trigger1 = NumHelper(1054) = 0
+triggerall = NumHelper(1054) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
 helpertype = normal
 name = "Kusarigama (débil)"
 ID = 1054
@@ -630,8 +663,12 @@ ignorehitpause = 1
 
 [State -1, SM: Kusarigama (débil) (cadena)]
 type = Helper
-trigger1 = ProjHitTime(1000) = [0, 2]
-trigger1 = NumHelper(1055) = 0
+triggerall = NumHelper(1055) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
 helpertype = normal
 name = "Kusarigama (débil)"
 ID = 1055
@@ -645,8 +682,145 @@ ignorehitpause = 1
 
 [State -1, SM: Kusarigama (débil) (cadena)]
 type = Helper
-trigger1 = ProjHitTime(1000) = [0, 2]
-trigger1 = NumHelper(1056) = 0
+triggerall = NumHelper(1043) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1043
+stateno = 1043
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+triggerall = NumHelper(1044) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1044
+stateno = 1044
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+triggerall = NumHelper(1045) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1045
+stateno = 1045
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+triggerall = NumHelper(1046) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1046
+stateno = 1046
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+triggerall = NumHelper(1047) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1047
+stateno = 1047
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+triggerall = NumHelper(1048) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1048
+stateno = 1048
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+triggerall = NumHelper(1049) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1049
+stateno = 1049
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+triggerall = NumHelper(1056) = 0
+trigger1 = NumProjID(1000) > 0
+trigger1 = StateNo = [1000, 1003]
+trigger2 = ProjHitTime(1000) = [0, 2]
+trigger2 = NumEnemy
+trigger2 = EnemyNear, StateNo = 890
 helpertype = normal
 name = "Kusarigama (débil)"
 ID = 1056
@@ -657,6 +831,20 @@ facing = 1
 keyctrl = 0
 ownpal = 1
 ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (aguanta la cadena)]
+type = ChangeState
+triggerall = StateNo != 1057
+triggerall = MoveType != H
+triggerall = Alive
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumEnemy
+trigger1 = EnemyNear, StateNo = 890
+trigger2 = StateNo = [1000, 1003]
+trigger2 = AnimTime = 0
+trigger2 = NumProjID(1000) > 0
+value = 1057
+ctrl = 0
 
 [State -1, SM: En el aire: Puño débil (x)]
 type = ChangeState

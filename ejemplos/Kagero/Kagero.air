@@ -799,10 +799,6 @@ Clsn2: 2
  Clsn2[0] = -54, -142, 91, 0
  Clsn2[1] = -9, -182, 91, -142
 1000, 4, 0, 0, 4
-Clsn2: 2
- Clsn2[0] = -54, -150, 70, 0
- Clsn2[1] = -24, -192, 71, -150
-1000, 5, 0, 0, 4
 
 ; Kusarigama (débil) (cadena)
 [Begin Action 1040]
@@ -812,14 +808,24 @@ Clsn2: 2
 [Begin Action 1041]
 1071, 1, 0, 0, 3
 
+; Kusarigama (débil) (jalando la cadena)
+[Begin Action 1042]
+Clsn2Default: 2
+ Clsn2[0] = -54, -150, 70, 0
+ Clsn2[1] = -24, -192, 71, -150
+1000, 5, 0, 0, 4
+Clsn2: 2
+ Clsn2[0] = -54, -150, 57, -1
+ Clsn2[1] = -38, -192, 59, -150
+1072, 0, 0, 0, -1
+
 ; Kusarigama (proyectil)
 [Begin Action 1050]
 Clsn2Default: 1
- Clsn2[0] = -132, -15, 27, 5
+ Clsn2[0] = -6, -15, 41, 4
 Clsn1Default: 1
- Clsn1[0] = -132, -15, 27, 5
-1070, 0, 0, 0, 3
-1070, 1, 0, 0, 3
+ Clsn1[0] = -6, -15, 41, 4
+1071, 1, 0, 0, 3
 
 ; Niebla helada
 [Begin Action 1100]
