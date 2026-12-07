@@ -83,8 +83,9 @@ boxes, sound, who it can hit.
 - If your character doesn't have some attack, untick it ("Has it").
 
 > 🎮 At the top, in **«🎮 Controls:»**, you can pick **Mortal Kombat style**: the medium attacks go away
-> (light and heavy punch and kick remain), holding **y** is **block** (← no longer blocks), holding **b + →**
-> is **run** (→ → no longer runs) and crouching + heavy punch becomes an **uppercut** that launches the
+> (light and heavy punch and kick remain), on a gamepad light and heavy punch go on **A** and **X**
+> (✕ and □ on PlayStation) and light and heavy kick on **B** and **Y** (○ and △), holding **z** (RB / R1) is
+> **block** (← no longer blocks), holding **d + →** (LB / L1) is **run** (→ → no longer runs) and crouching + heavy punch becomes an **uppercut** that launches the
 > opponent high. Specials come out with the light or heavy button.
 
 ![Attacks](img/04_golpes_en.png)

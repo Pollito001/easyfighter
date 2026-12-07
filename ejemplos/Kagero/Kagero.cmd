@@ -90,7 +90,7 @@ time = 10
 ; Esto lo escribe el modo simple del editor: no lo cambies a mano, se rehace solo.
 [Command]
 name = "sm_x"
-command = x
+command = a
 time = 1
 
 [Command]
@@ -100,12 +100,12 @@ time = 1
 
 [Command]
 name = "sm_z"
-command = z
+command = x
 time = 1
 
 [Command]
 name = "sm_a"
-command = a
+command = b
 time = 1
 
 [Command]
@@ -115,12 +115,12 @@ time = 1
 
 [Command]
 name = "sm_c"
-command = c
+command = y
 time = 1
 
 [Command]
 name = "sm_x_ad"
-command = x
+command = a
 time = 1
 buffer.time = 12
 
@@ -132,13 +132,13 @@ buffer.time = 12
 
 [Command]
 name = "sm_z_ad"
-command = z
+command = x
 time = 1
 buffer.time = 12
 
 [Command]
 name = "sm_a_ad"
-command = a
+command = b
 time = 1
 buffer.time = 12
 
@@ -150,7 +150,7 @@ buffer.time = 12
 
 [Command]
 name = "sm_c_ad"
-command = c
+command = y
 time = 1
 buffer.time = 12
 
@@ -191,72 +191,72 @@ time = 1
 
 [Command]
 name = "sm_sp0_0"
-command = ~B, B, F, x
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp0_2"
-command = ~B, B, F, z
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp1_0"
-command = ~D, F, B, x
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp1_2"
-command = ~D, F, B, z
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp2_0"
-command = ~D, DB, B, a
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp2_2"
-command = ~D, DB, B, c
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp3_0"
-command = ~D, D, a
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp3_2"
-command = ~D, D, c
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp4_1"
-command = ~F, F, D, x
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp5_1"
 command = ~B, B, F, a
 time = 20
 buffer.time = 8
 
 [Command]
+name = "sm_sp0_2"
+command = ~B, B, F, x
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp1_0"
+command = ~D, F, B, a
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp1_2"
+command = ~D, F, B, x
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp2_0"
+command = ~D, DB, B, b
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp2_2"
+command = ~D, DB, B, y
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp3_0"
+command = ~D, D, b
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp3_2"
+command = ~D, D, y
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp4_1"
+command = ~F, F, D, a
+time = 20
+buffer.time = 8
+
+[Command]
+name = "sm_sp5_1"
+command = ~B, B, F, b
+time = 20
+buffer.time = 8
+
+[Command]
 name = "sm_block"
-command = /y
+command = /z
 time = 1
 
 [Command]
 name = "sm_runbtn"
-command = /b
+command = /d
 time = 1
 ; <<< SIMPLE-MODE commands <<<
 

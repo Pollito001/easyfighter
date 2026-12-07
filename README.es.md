@@ -41,8 +41,8 @@ Fighter Factory, pero pensado para que **cualquiera** pueda hacer un personaje:
 - ✨ **Al pegar, además:** cualquier especial puede **congelar** al rival (se queda quieto y azul), **traerlo
   hacia ti** (como un arpón: se queda enganchado el tiempo que digas, con la cadena a la vista mientras la aguantas sin
   moverte, y luego la jalas y lo traes), **dejarlo mareado** o **robarle vida**.
-- 🎮 **Controles estilo Mortal Kombat** (en «👊 Golpes»): solo puño y patada débil y fuerte, un botón para
-  **bloquear** y otro para **correr**, y agachado + puño fuerte es un **gancho** que lanza al rival bien alto.
+- 🎮 **Controles estilo Mortal Kombat** (en «👊 Golpes»): solo puño y patada débil y fuerte (puños en A X y
+  patadas en B Y del control), **bloquear** con RB / R1 y **correr** con LB / L1, y agachado + puño fuerte es un **gancho** que lanza al rival bien alto.
 - 🦘 Especiales nuevos: **salta fuera de la pantalla y cae encima del rival**, y **sale por un lado de la
   pantalla y aparece por el otro** para pegarle por la espalda. Comandos nuevos al estilo Mortal Kombat
   (→→↓, ←←→, ↓→←).

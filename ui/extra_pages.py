@@ -492,8 +492,8 @@ class FinishPage(Page):
         motions = {k: t for k, t, _c in sg.MOTIONS}
         mk = sg.mk_controls(cfg)
         lines = [f"{name}" + (f" — {author}" if author else ""), "=" * 40, "",
-                 tr('Botones: x z = puño débil y fuerte · a c = patada débil y fuerte · y = bloquear (aguantado) '
-                    '· b + → = correr · s = Start') if mk else
+                 tr('Botones: a x = puño débil y fuerte (A X · ✕ □) · b y = patada débil y fuerte (B Y · ○ △) · '
+                    'z = bloquear, aguantado (RB · R1) · d + → = correr, aguantados (LB · L1) · s = Start') if mk else
                  tr('Botones: x y z = puños (débil, medio, fuerte) · a b c = patadas · s = Start'), ""]
         mkb = {"y": "x", "b": "a"}
         sp_lines = []
@@ -503,7 +503,8 @@ class FinishPage(Page):
             fam = dict((k, b) for k, _t, b in sg.FAMILIES).get(sp.get("family", "punch"), ["x", "y", "z"])
             btn = "/".join(fam)
             if mk:
-                btn = "/".join([fam[0], fam[2]]) if sp.get("kind") != "fatality" else fam[0]
+                btn = "/".join([sg.mk_button(fam[0]), sg.mk_button(fam[2])]) if sp.get("kind") != "fatality" \
+                    else sg.mk_button(fam[0])
             m = motions.get(sp.get("motion"), str(sp.get("motion") or ""))
             m = tr(m).replace(tr('botón'), btn)
             extra = ""
@@ -521,17 +522,18 @@ class FinishPage(Page):
         th = cfg.get("throw") or {}
         if sg._frames(th) and not sg.is_off(cfg, "throw"):
             b_ = th.get("button", "y")
-            other.append(tr('Agarre: → + {0} (de cerca)').format(mkb.get(b_, b_) if mk else b_))
+            other.append(tr('Agarre: → + {0} (de cerca)').format(sg.mk_button(mkb.get(b_, b_)) if mk else b_))
         ath = cfg.get("air_throw") or {}
         if sg._frames(ath):
             b_ = ath.get("button", "y")
-            other.append(tr('Agarre en el aire: → + {0} (en el aire, cerca)').format(mkb.get(b_, b_) if mk else b_))
+            other.append(tr('Agarre en el aire: → + {0} (en el aire, cerca)').format(sg.mk_button(mkb.get(b_, b_)) if mk
+                                                                                 else b_))
         if sg.own_frames(cfg, "air_dash")[0]:
             other.append(tr('Dash en el aire: → → o ← ← (en el aire)'))
         if sg.own_frames(cfg, "taunt")[0]:
             other.append(tr('Burla: s (Start)'))
         if mk:
-            other.append(tr('Correr: b + → (aguantados)'))
+            other.append(tr('Correr: d + → (aguantados)'))
         elif not sg.is_off(cfg, "run"):
             other.append(tr('Correr: → →'))
         if other:

@@ -120,7 +120,28 @@ ANIMTYPE = ["Light", "Medium", "Heavy"]
 # controles: los de siempre (6 botones) o al estilo Mortal Kombat
 CONTROLS = [("six", "Normales: 3 puños y 3 patadas, se cubre con ←, corre con → →"),
             ("mk", "Estilo Mortal Kombat: puño y patada débil y fuerte, botón para bloquear y para correr")]
-MK_OFF_BUTTONS = ("y", "b")       # con controles MK: y = bloquear, b = correr (no hay golpes medios)
+MK_OFF_BUTTONS = ("y", "b")       # con controles MK no hay golpes medios (los puestos y y b)
+# con controles MK, en el control: puño débil A (✕), puño fuerte X (□), patada débil B (○), patada fuerte Y (△);
+# se bloquea con z (RB / R1) y se corre con d (LB / L1)
+MK_PHYS = {"x": "a", "z": "x", "a": "b", "c": "y"}
+MK_BLOCK, MK_RUN = "z", "d"
+
+
+def mk_button(b):
+    """El botón de verdad que se aprieta (con controles MK): «z» → «x», «x+z» → «a+x»…"""
+    return "".join(MK_PHYS.get(ch, ch) for ch in str(b))
+
+
+def mk_remap_commands(commands):
+    """Controles MK: cambia los botones en los comandos (menos los de bloquear y correr)."""
+    out = []
+    for c in commands:
+        if 'name = "sm_block"' in c or 'name = "sm_runbtn"' in c:
+            out.append(c)
+            continue
+        out.append("\n".join("command = " + mk_button(ln[len("command = "):]) if ln.startswith("command = ") else ln
+                             for ln in c.split("\n")))
+    return out
 
 
 def mk_controls(cfg):
@@ -128,10 +149,10 @@ def mk_controls(cfg):
 
 
 def mk_controls_states(cfg, g, al, commands, ent_off, k, tr=lambda s: s):
-    """Controles MK: y aguantado = bloquear (← ya no cubre), b aguantado + → = correr (→ → ya no corre),
-    sin salto hacia atrás con ← ←."""
-    commands += ['[Command]\nname = "sm_block"\ncommand = /y\ntime = 1\n',
-                 '[Command]\nname = "sm_runbtn"\ncommand = /b\ntime = 1\n']
+    """Controles MK: z aguantado (RB / R1) = bloquear (← ya no cubre), d aguantado (LB / L1) + → = correr
+    (→ → ya no corre), sin salto hacia atrás con ← ←."""
+    commands += [f'[Command]\nname = "sm_block"\ncommand = /{MK_BLOCK}\ntime = 1\n',
+                 f'[Command]\nname = "sm_runbtn"\ncommand = /{MK_RUN}\ntime = 1\n']
     st = al.get(cfg.get("block_state"), 760, (0,), ())
     if st is None:
         return
@@ -3689,7 +3710,7 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
         skip = fatal_states | {fatal_state}
         g.states = [add_fatal_guard(t, fatal_state, skip) for t in g.states]
 
-    g.commands = commands
+    g.commands = mk_remap_commands(commands) if mk else commands
     g.entries = (ent_off + ent_ai + [e for o, e in sorted(ent_special, key=lambda x: x[0])] + ent_combo + ent_throw + ent_rep + ent_air + ent_crouch +
                  ent_stand[::-1] + ent_voice)
     owned = {a.number for a in g.actions}

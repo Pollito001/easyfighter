@@ -6,12 +6,13 @@ Mortal Kombat: personaje clásico (sin súper, sin remates de combo y sin barra 
 estilo MK, efectos al pegar y remates finales. Dibujos originales, libres para usar y cambiar. Ábrelo con
 «🥋 Personajes de ejemplo» en la pantalla de inicio o en el menú Archivo.
 
-Botones (controles estilo Mortal Kombat)
-  x = puño débil      z = puño fuerte
-  a = patada débil    c = patada fuerte
-  y = bloquear (aguántalo; ← ya no cubre)
-  b + → = correr (aguántalos; → → no corre y ← ← no salta hacia atrás)
-  ↓ + z = gancho: lanza al rival bien alto
+Botones (controles estilo Mortal Kombat)          Xbox     PlayStation
+  a = puño débil      x = puño fuerte                A  X     ✕  □
+  b = patada débil    y = patada fuerte              B  Y     ○  △
+  z = bloquear (aguántalo; ← ya no cubre)            RB       R1
+  d + → = correr (aguántalos; → → no corre           LB       L1
+          y ← ← no salta hacia atrás)
+  ↓ + x = gancho: lanza al rival bien alto
 
 Especiales (con el botón débil o el fuerte)
   Kusarigama (hoz con cadena) ..... ← ← → + puño    la cadena sale de tu mano; si lo engancha,
@@ -21,11 +22,11 @@ Especiales (con el botón débil o el fuerte)
   Niebla helada ................... ↓ → ← + puño    lo congela un momento
   Sombra .......................... ↓↙← + patada    sale por atrás y aparece por el otro lado
   Caída del cielo ................. ↓ ↓ + patada    salta fuera de la pantalla y le cae encima
-Agarre ............................ → + x (de cerca)
+Agarre ............................ → + a (de cerca)
 
 Remates finales (fatality)
   En el round que decide la pelea, el golpe que dejaría al rival sin vida lo deja mareado unos
   segundos. Entonces:
-  Llamarada ....................... → → ↓ + x       de cerca: lo quema
-  Escarcha ........................ ← ← → + a       a media distancia: lo congela
+  Llamarada ....................... → → ↓ + a       de cerca: lo quema
+  Escarcha ........................ ← ← → + b       a media distancia: lo congela
   Si no lo haces a tiempo, el rival cae derrotado normal.

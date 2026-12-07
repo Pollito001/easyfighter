@@ -84,8 +84,9 @@ sonido, a quién le pega.
 - Si tu personaje no tiene algún golpe, desmárcalo («Lo tiene»).
 
 > 🎮 Arriba, en **«🎮 Controles:»**, puedes escoger **Estilo Mortal Kombat**: se quitan los golpes medios
-> (quedan puño y patada débil y fuerte), el botón **y** aguantado es **bloquear** (← ya no cubre), **b + →**
-> aguantados es **correr** (→ → ya no corre) y agachado + puño fuerte se vuelve un **gancho** que lanza al
+> (quedan puño y patada débil y fuerte), en el control el puño débil y fuerte van en **A** y **X**
+> (✕ y □ en PlayStation) y la patada débil y fuerte en **B** y **Y** (○ y △), **z** aguantado (RB / R1) es
+> **bloquear** (← ya no cubre), **d + →** aguantados (LB / L1) es **correr** (→ → ya no corre) y agachado + puño fuerte se vuelve un **gancho** que lanza al
 > rival bien alto. Los especiales salen con el botón débil o el fuerte.
 
 ![Golpes](img/04_golpes_es.png)

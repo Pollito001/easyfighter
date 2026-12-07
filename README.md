@@ -42,8 +42,8 @@ Fighter Factory, but designed so that **anyone** can make a character:
   a harpoon: they stay hooked as long as you say, with the chain in view while you hold it without
   moving, then you yank it and pull them in), **leave them
   dizzy** or **steal life**.
-- 🎮 **Mortal Kombat-style controls** (in «👊 Attacks»): only light and heavy punch and kick, one button to
-  **block** and another to **run**, and crouching + heavy punch is an **uppercut** that launches the opponent high.
+- 🎮 **Mortal Kombat-style controls** (in «👊 Attacks»): only light and heavy punch and kick (punches on A X and
+  kicks on B Y of a gamepad), **block** with RB / R1 and **run** with LB / L1, and crouching + heavy punch is an **uppercut** that launches the opponent high.
 - 🦘 New specials: **jumps off the screen and lands on the opponent**, and **leaves one side of the screen and
   appears on the other** to hit them from behind. New Mortal Kombat-style commands (→→↓, ←←→, ↓→←).
 - 🔗 **Combos** in the style of Street Fighter, Marvel, Guilty Gear or **Killer Instinct** (auto-doubles,

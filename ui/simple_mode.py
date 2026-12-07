@@ -1021,10 +1021,11 @@ class AttacksPage(Page):
         for key, text in sg.CONTROLS:
             self.controls.addItem(tr(text), key)
         self.controls.setToolTip(tr(
-            'Estilo Mortal Kombat: solo puño y patada débil (x, a) y fuerte (z, c). El botón y (aguantado) es '
-            'bloquear y ← ya no cubre; b aguantado + → es correr y → → ya no corre (tampoco hay salto hacia atrás '
-            'con ← ←). Agachado + puño fuerte es un gancho que lanza al rival bien alto. Los especiales salen con '
-            'el botón débil o el fuerte.'))
+            'Estilo Mortal Kombat: solo puño débil y fuerte (a, x) y patada débil y fuerte (b, y); en el control '
+            'son A X y B Y (✕ □ y ○ △ en PlayStation). Bloquear es z aguantado (RB / R1) y ← ya no cubre; correr es '
+            'd aguantado (LB / L1) + → y → → ya no corre (tampoco hay salto hacia atrás con ← ←). Agachado + puño '
+            'fuerte es un gancho que lanza al rival bien alto. Los especiales salen con el botón débil o el '
+            'fuerte.'))
         self.controls.currentIndexChanged.connect(self.on_controls)
         crow.addWidget(self.controls, 1)
         self.lay.addLayout(crow)
@@ -1156,7 +1157,10 @@ class AttacksPage(Page):
         mk = sg.mk_controls(self.sm.cfg)
         for key, c in self.cards.items():
             if "_" in key and key.split("_")[1] in sg.MK_OFF_BUTTONS:
-                c.setVisible(not mk)        # sin golpes medios: y es bloquear, b es correr
+                c.setVisible(not mk)        # sin golpes medios
+            if "_" in key and hasattr(c, "title_lbl"):
+                b = key.split("_")[1]
+                c.title_lbl.setText(f"{tr(sg.NORMAL_NAMES[b])}  ·  {sg.mk_button(b) if mk else b}")
 
     def bind(self, cfg):
         self._binding = True
