@@ -2251,5 +2251,7 @@
  "←←→ + botón": "←←→ + button",
  "→→↓ + botón": "→→↓ + button",
  "↓→← + botón": "↓→← + button",
- "💀 Agregar remate final": "💀 Add fatality"
+ "💀 Agregar remate final": "💀 Add fatality",
+ "ninja clásico sin súper, con remates finales al estilo Mortal Kombat": "classic ninja with no supers, with Mortal Kombat-style fatalities",
+ "Kagero es un ninja clásico (sin súper ni barra de poder) hecho con el modo simple: hoz con cadena ←←→+puño (te lo trae), niebla helada ↓→←+puño (lo congela), sombra ↓↙←+patada (aparece por el otro lado) y caída del cielo ↓↓+patada. En el último round el rival queda mareado: acábalo con →→↓+puño de cerca (lo quema) o ←←→+patada a media distancia (lo congela). La lista completa está en LEEME.txt, en su carpeta.": "Kagero is a classic ninja (no supers or power bar) made with simple mode: chain sickle ←←→+punch (pulls them to you), freezing mist ↓→←+punch (freezes them), shadow ↓↙←+kick (appears on the other side) and sky drop ↓↓+kick. In the last round the opponent is left dizzy: finish them with →→↓+punch up close (burns them) or ←←→+kick at mid distance (freezes them). The full list is in LEEME.txt, in its folder."
 }

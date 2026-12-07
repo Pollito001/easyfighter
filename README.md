@@ -84,6 +84,9 @@ their animations, 18 attacks, a throw, 3 specials and a super), with original fr
 
 - **Kaito** (`ejemplos/Kaito`): Killer Instinct-style combos (auto-doubles, ender, combo breaker).
 - **Saya** (`ejemplos/Saya`): Street Fighter-style combos, with a more detailed drawing.
+- **Kagero** (`ejemplos/Kagero`): Mortal Kombat-style classic ninja with no supers or power bar: a chain sickle
+  that pulls the opponent in, a mist that freezes them, leaving one side of the screen, dropping from above, and
+  two **fatalities** (burns or freezes them).
 
 Each one's move list is in its `LEEME.txt` (Spanish).
 

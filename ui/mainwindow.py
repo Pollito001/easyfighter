@@ -16,7 +16,8 @@ VERSION = "0.2"
 
 # personajes de ejemplo (carpeta «ejemplos»): nombre → de qué sirve
 EXAMPLES = [("Kaito", 'combos al estilo Killer Instinct (autodobles, remate)'),
-            ("Saya", 'combos al estilo Street Fighter, dibujo más detallado')]
+            ("Saya", 'combos al estilo Street Fighter, dibujo más detallado'),
+            ("Kagero", 'ninja clásico sin súper, con remates finales al estilo Mortal Kombat')]
 
 
 def load_settings():
@@ -473,6 +474,11 @@ class MainWindow(QMainWindow):
                        'autodobles): llama ↓↘→+puño, patada que sube →↓↘+patada, patadas girando ↓↙←+patada y súper '
                        '↓↘→↓↘→+patada. Prueba: agachada + patada débil dos veces y enseguida ↓↙←+patada. La lista '
                        'completa está en LEEME.txt, en su carpeta.'),
+            "Kagero": tr('Kagero es un ninja clásico (sin súper ni barra de poder) hecho con el modo simple: hoz con '
+                         'cadena ←←→+puño (te lo trae), niebla helada ↓→←+puño (lo congela), sombra ↓↙←+patada '
+                         '(aparece por el otro lado) y caída del cielo ↓↓+patada. En el último round el rival queda '
+                         'mareado: acábalo con →→↓+puño de cerca (lo quema) o ←←→+patada a media distancia (lo '
+                         'congela). La lista completa está en LEEME.txt, en su carpeta.'),
         }.get(key)
         if about:
             QMessageBox.information(self, APP_NAME, about)

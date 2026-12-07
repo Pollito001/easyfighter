@@ -1743,6 +1743,12 @@ def add_fatal_guard(text, fstate, skip):
             if not has("p2stateno"):
                 extra += [f"p2stateno = ifelse({cond} && EnemyNear, Life <= {d}, {fstate}, -1)",
                           "p2getp1state = 1"]
+            elif not has("p1stateno"):
+                # congelado, arrastrado, rebote…: si el golpe lo dejaría sin vida, gana el mareo del final
+                for i, x in enumerate(block):
+                    m = re.match(r"(\s*p2stateno\s*=\s*)(\d+)\s*$", x, re.I)
+                    if m:
+                        block[i] = f"{m.group(1)}ifelse({cond} && EnemyNear, Life <= {d}, {fstate}, {m.group(2)})"
         elif cur not in skip and typ == "targetlifeadd" and not has("kill"):
             extra = ["kill = ifelse(DecisiveRound, 0, 1)"]
         if extra:

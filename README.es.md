@@ -85,6 +85,9 @@ simple (todas sus animaciones, 18 golpes, agarre, 3 especiales y súper), con di
 
 - **Kaito** (`ejemplos/Kaito`): combos al estilo Killer Instinct (autodobles, remate, combo breaker).
 - **Saya** (`ejemplos/Saya`): combos al estilo Street Fighter, con un dibujo más detallado.
+- **Kagero** (`ejemplos/Kagero`): ninja clásico al estilo Mortal Kombat, sin súper ni barra de poder: hoz con
+  cadena que te trae al rival, niebla que lo congela, sale por un lado de la pantalla, cae desde arriba, y dos
+  **remates finales** (lo quema o lo congela).
 
 La lista de movimientos de cada uno está en su `LEEME.txt`.
 
