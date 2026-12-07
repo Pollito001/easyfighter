@@ -83,6 +83,11 @@ sonido, a quién le pega.
   alternar entre dos).
 - Si tu personaje no tiene algún golpe, desmárcalo («Lo tiene»).
 
+> 🎮 Arriba, en **«🎮 Controles:»**, puedes escoger **Estilo Mortal Kombat**: se quitan los golpes medios
+> (quedan puño y patada débil y fuerte), el botón **y** aguantado es **bloquear** (← ya no cubre), **b + →**
+> aguantados es **correr** (→ → ya no corre) y agachado + puño fuerte se vuelve un **gancho** que lanza al
+> rival bien alto. Los especiales salen con el botón débil o el fuerte.
+
 ![Golpes](img/04_golpes_es.png)
 
 ## Paso 5 · 🔥 Especiales y súper
@@ -95,7 +100,9 @@ sonido, a quién le pega.
 > 💀 **💀 Agregar remate final** hace un fatality: en el último round, el rival queda mareado en vez de caer, y
 > con su comando lo acabas. En «⚙ Ajustes» escoges desde qué distancia se hace y cómo termina el rival.
 > En cualquier especial, **«Al pegar, además»** (en «⚙ Ajustes») lo congela, lo trae hacia ti, lo marea o le
-> roba vida.
+> roba vida. Con «lo trae hacia ti», **«Espera antes de traerlo»** dice cuánto se queda enganchado (60 = 1
+> segundo), y en la pestaña «Proyectil» puedes ponerle **«La cadena»** y **«La punta enganchada»**: se ven
+> uniéndolos hasta que llega.
 
 - **Datos:** nombre, **comando** (↓↘→, →↓↘, cargar…, o crea uno tuyo con 🎮), botón, **qué hace**
   (proyectil, golpe en el lugar, embestida, gancho, agarre, contraataque…), daño y su voz.

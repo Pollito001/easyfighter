@@ -39,7 +39,10 @@ Fighter Factory, pero pensado para que **cualquiera** pueda hacer un personaje:
   acabas: **cae derrotado, sale volando, se quema, se congela o lo electrocutas**, con el escenario oscuro. Si
   no llegas a tiempo, cae derrotado normal. La computadora también lo hace.
 - ✨ **Al pegar, además:** cualquier especial puede **congelar** al rival (se queda quieto y azul), **traerlo
-  hacia ti** (como un arpón), **dejarlo mareado** o **robarle vida**.
+  hacia ti** (como un arpón: se queda enganchado el tiempo que digas, con la cadena a la vista, y luego lo
+  traes), **dejarlo mareado** o **robarle vida**.
+- 🎮 **Controles estilo Mortal Kombat** (en «👊 Golpes»): solo puño y patada débil y fuerte, un botón para
+  **bloquear** y otro para **correr**, y agachado + puño fuerte es un **gancho** que lanza al rival bien alto.
 - 🦘 Especiales nuevos: **salta fuera de la pantalla y cae encima del rival**, y **sale por un lado de la
   pantalla y aparece por el otro** para pegarle por la espalda. Comandos nuevos al estilo Mortal Kombat
   (→→↓, ←←→, ↓→←).
@@ -85,8 +88,9 @@ simple (todas sus animaciones, 18 golpes, agarre, 3 especiales y súper), con di
 
 - **Kaito** (`ejemplos/Kaito`): combos al estilo Killer Instinct (autodobles, remate, combo breaker).
 - **Saya** (`ejemplos/Saya`): combos al estilo Street Fighter, con un dibujo más detallado.
-- **Kagero** (`ejemplos/Kagero`): ninja clásico al estilo Mortal Kombat, sin súper ni barra de poder: hoz con
-  cadena que te trae al rival, niebla que lo congela, sale por un lado de la pantalla, cae desde arriba, y dos
+- **Kagero** (`ejemplos/Kagero`): ninja clásico al estilo Mortal Kombat, sin súper ni barra de poder, con
+  controles de MK (botón de bloquear y de correr, gancho con ↓ + puño fuerte): hoz con cadena que engancha al
+  rival, lo aguanta un segundo y te lo trae, niebla que lo congela, sale por un lado de la pantalla, cae desde arriba, y dos
   **remates finales** (lo quema o lo congela).
 
 La lista de movimientos de cada uno está en su `LEEME.txt`.

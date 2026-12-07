@@ -474,11 +474,12 @@ class MainWindow(QMainWindow):
                        'autodobles): llama ↓↘→+puño, patada que sube →↓↘+patada, patadas girando ↓↙←+patada y súper '
                        '↓↘→↓↘→+patada. Prueba: agachada + patada débil dos veces y enseguida ↓↙←+patada. La lista '
                        'completa está en LEEME.txt, en su carpeta.'),
-            "Kagero": tr('Kagero es un ninja clásico (sin súper ni barra de poder) hecho con el modo simple: hoz con '
-                         'cadena ←←→+puño (te lo trae), niebla helada ↓→←+puño (lo congela), sombra ↓↙←+patada '
-                         '(aparece por el otro lado) y caída del cielo ↓↓+patada. En el último round el rival queda '
-                         'mareado: acábalo con →→↓+puño de cerca (lo quema) o ←←→+patada a media distancia (lo '
-                         'congela). La lista completa está en LEEME.txt, en su carpeta.'),
+            "Kagero": tr('Kagero es un ninja clásico (sin súper ni barra de poder) con controles estilo Mortal '
+                         'Kombat: x/z puño débil y fuerte, a/c patada débil y fuerte, y para bloquear, b + → para '
+                         'correr y ↓ + z es un gancho. Especiales: hoz con cadena ←←→+puño (lo engancha y te lo '
+                         'trae), niebla helada ↓→←+puño (lo congela), sombra ↓↙←+patada y caída del cielo '
+                         '↓↓+patada. En el último round el rival queda mareado: acábalo con →→↓+x de cerca (lo '
+                         'quema) o ←←→+a a media distancia (lo congela). La lista completa está en LEEME.txt.'),
         }.get(key)
         if about:
             QMessageBox.information(self, APP_NAME, about)

@@ -746,25 +746,42 @@
   "C_z": {
    "frames": [
     [
-     420,
+     1100,
      0
     ],
     [
-     420,
+     1100,
      1
     ],
     [
-     420,
+     1100,
      2
     ],
     [
-     420,
+     1100,
      3
+    ],
+    [
+     1100,
+     4
     ]
    ],
-   "time": 5,
-   "group": 420,
-   "state": 420
+   "time": 4,
+   "group": 1100,
+   "state": 420,
+   "hit": 2,
+   "damage": 110,
+   "box_mode": "mixed",
+   "boxes": {
+    "1": [
+     [
+      16,
+      -206,
+      74,
+      -60
+     ]
+    ]
+   }
   },
   "C_a": {
    "frames": [
@@ -1057,7 +1074,29 @@
    "beam_charge": {},
    "beam_head": {},
    "beam_tip": {},
-   "state": 1000
+   "state": 1000,
+   "onhit_wait": 60,
+   "pull_rope": {
+    "frames": [
+     [
+      1071,
+      0
+     ]
+    ],
+    "time": 3,
+    "group": 1071
+   },
+   "pull_tip": {
+    "frames": [
+     [
+      1071,
+      1
+     ]
+    ],
+    "time": 3,
+    "group": 1071
+   },
+   "_mk": true
   },
   {
    "name": "Niebla helada",
@@ -1154,7 +1193,10 @@
    "beam_charge": {},
    "beam_head": {},
    "beam_tip": {},
-   "state": 1100
+   "state": 1100,
+   "pull_rope": {},
+   "pull_tip": {},
+   "_mk": true
   },
   {
    "name": "Sombra",
@@ -1204,7 +1246,10 @@
    "beam_charge": {},
    "beam_head": {},
    "beam_tip": {},
-   "state": 1200
+   "state": 1200,
+   "pull_rope": {},
+   "pull_tip": {},
+   "_mk": true
   },
   {
    "name": "Caída del cielo",
@@ -1252,7 +1297,10 @@
    "beam_charge": {},
    "beam_head": {},
    "beam_tip": {},
-   "state": 1300
+   "state": 1300,
+   "pull_rope": {},
+   "pull_tip": {},
+   "_mk": true
   },
   {
    "name": "Llamarada",
@@ -1304,7 +1352,10 @@
    "beam_charge": {},
    "beam_head": {},
    "beam_tip": {},
-   "state": 1400
+   "state": 1400,
+   "pull_rope": {},
+   "pull_tip": {},
+   "_mk": true
   },
   {
    "name": "Escarcha",
@@ -1399,32 +1450,31 @@
    "beam_charge": {},
    "beam_head": {},
    "beam_tip": {},
-   "state": 1500
+   "state": 1500,
+   "pull_rope": {},
+   "pull_tip": {},
+   "_mk": true
   }
  ],
  "voices": {},
  "owned": [
   201,
-  210,
   220,
   230,
-  240,
   250,
   400,
-  410,
   420,
   430,
-  440,
   450,
   600,
-  610,
   620,
   630,
-  640,
   650,
   800,
   810,
   1000,
+  1040,
+  1041,
   1050,
   1100,
   1150,
@@ -1541,12 +1591,11 @@
  "classic": true,
  "classic_orig": [],
  "fx_states": {
-  "pull:26": 890,
+  "pull:60": 890,
   "freeze:110": 892
  },
  "fatal_state": 900,
- "off": [
-  "hop",
-  "run"
- ]
+ "off": [],
+ "controls": "mk",
+ "block_state": 760
 }

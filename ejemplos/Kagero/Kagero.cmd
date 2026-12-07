@@ -196,12 +196,6 @@ time = 20
 buffer.time = 8
 
 [Command]
-name = "sm_sp0_1"
-command = ~B, B, F, y
-time = 20
-buffer.time = 8
-
-[Command]
 name = "sm_sp0_2"
 command = ~B, B, F, z
 time = 20
@@ -210,12 +204,6 @@ buffer.time = 8
 [Command]
 name = "sm_sp1_0"
 command = ~D, F, B, x
-time = 20
-buffer.time = 8
-
-[Command]
-name = "sm_sp1_1"
-command = ~D, F, B, y
 time = 20
 buffer.time = 8
 
@@ -232,12 +220,6 @@ time = 20
 buffer.time = 8
 
 [Command]
-name = "sm_sp2_1"
-command = ~D, DB, B, b
-time = 20
-buffer.time = 8
-
-[Command]
 name = "sm_sp2_2"
 command = ~D, DB, B, c
 time = 20
@@ -250,12 +232,6 @@ time = 20
 buffer.time = 8
 
 [Command]
-name = "sm_sp3_1"
-command = ~D, D, b
-time = 20
-buffer.time = 8
-
-[Command]
 name = "sm_sp3_2"
 command = ~D, D, c
 time = 20
@@ -263,30 +239,64 @@ buffer.time = 8
 
 [Command]
 name = "sm_sp4_1"
-command = ~F, F, D, y
+command = ~F, F, D, x
 time = 20
 buffer.time = 8
 
 [Command]
 name = "sm_sp5_1"
-command = ~B, B, F, b
+command = ~B, B, F, a
 time = 20
 buffer.time = 8
+
+[Command]
+name = "sm_block"
+command = /y
+time = 1
+
+[Command]
+name = "sm_runbtn"
+command = /b
+time = 1
 ; <<< SIMPLE-MODE commands <<<
 
 [Statedef -1]
 
 ; >>> SIMPLE-MODE moves >>>
 ; Esto lo escribe el modo simple del editor: no lo cambies a mano, se rehace solo.
-[State -1, SM: Correr (apagado)]
-type = ChangeState
-trigger1 = StateNo = [100, 101]
-value = 0
-ctrl = 1
+[State -1, SM: Bloquear solo con el botón]
+type = AssertSpecial
+trigger1 = AILevel = 0
+trigger1 = StateNo != 760
+flag = nostandguard
+flag2 = nocrouchguard
+flag3 = noairguard
+ignorehitpause = 1
 
-[State -1, SM: Salto hacia atrás (apagado)]
+[State -1, SM: Bloquear]
 type = ChangeState
-trigger1 = StateNo = [105, 106]
+value = 760
+triggerall = command = "sm_block"
+triggerall = AILevel = 0
+trigger1 = statetype != A
+trigger1 = ctrl
+trigger1 = StateNo != 760
+
+[State -1, SM: Correr con el botón]
+type = ChangeState
+value = 100
+triggerall = command = "sm_runbtn"
+triggerall = command = "holdfwd"
+trigger1 = statetype = S
+trigger1 = ctrl
+trigger1 = StateNo != 100
+
+[State -1, SM: Correr solo con el botón]
+type = ChangeState
+trigger1 = StateNo = 100
+trigger1 = command != "sm_runbtn"
+trigger1 = AILevel = 0
+trigger2 = StateNo = [105, 106]
 value = 0
 ctrl = 1
 
@@ -348,7 +358,7 @@ trigger1 = Random < 24 * AILevel / 4
 
 [State -1, SM: IA: golpes de cerca]
 type = ChangeState
-value = ifelse(Random % 6 = 0, 201, ifelse(Random % 5 = 0, 210, ifelse(Random % 4 = 0, 220, ifelse(Random % 3 = 0, 230, ifelse(Random % 2 = 0, 240, 250)))))
+value = ifelse(Random % 4 = 0, 201, ifelse(Random % 3 = 0, 220, ifelse(Random % 2 = 0, 230, 250)))
 triggerall = AILevel > 0
 triggerall = RoundState = 2
 triggerall = NumEnemy
@@ -417,18 +427,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
-
-[State -1, SM: Kusarigama (medio)]
-type = ChangeState
-value = 1001
-triggerall = command = "sm_sp0_1"
-triggerall = NumProjID(1000) = 0
-trigger1 = statetype != A
-trigger1 = ctrl
-trigger2 = statetype != A
-trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Kusarigama (fuerte)]
 type = ChangeState
@@ -439,7 +438,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Niebla helada (débil)]
 type = ChangeState
@@ -450,18 +449,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
-
-[State -1, SM: Niebla helada (medio)]
-type = ChangeState
-value = 1101
-triggerall = command = "sm_sp1_1"
-triggerall = NumProjID(1100) = 0
-trigger1 = statetype != A
-trigger1 = ctrl
-trigger2 = statetype != A
-trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Niebla helada (fuerte)]
 type = ChangeState
@@ -472,7 +460,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Sombra (débil)]
 type = ChangeState
@@ -482,17 +470,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
-
-[State -1, SM: Sombra (medio)]
-type = ChangeState
-value = 1201
-triggerall = command = "sm_sp2_1"
-trigger1 = statetype != A
-trigger1 = ctrl
-trigger2 = statetype != A
-trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Sombra (fuerte)]
 type = ChangeState
@@ -502,7 +480,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Caída del cielo (débil)]
 type = ChangeState
@@ -512,17 +490,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
-
-[State -1, SM: Caída del cielo (medio)]
-type = ChangeState
-value = 1301
-triggerall = command = "sm_sp3_1"
-trigger1 = statetype != A
-trigger1 = ctrl
-trigger2 = statetype != A
-trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Caída del cielo (fuerte)]
 type = ChangeState
@@ -532,7 +500,7 @@ trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = movecontact
-trigger2 = (StateNo = 201 || StateNo = 210 || StateNo = 230 || StateNo = 240 || StateNo = 400 || StateNo = 410 || StateNo = 430 || StateNo = 440 || StateNo = 600 || StateNo = 610 || StateNo = 630 || StateNo = 640)
+trigger2 = (StateNo = 201 || StateNo = 230 || StateNo = 400 || StateNo = 430 || StateNo = 600 || StateNo = 630)
 
 [State -1, SM: Daño en combos largos]
 type = AttackMulSet
@@ -577,7 +545,7 @@ value = 0.5
 [State -1, SM: Agarre]
 type = ChangeState
 value = 800
-triggerall = command = "sm_y"
+triggerall = command = "sm_x"
 triggerall = command = "sm_hf"
 trigger1 = statetype = S
 trigger1 = ctrl
@@ -585,17 +553,115 @@ trigger1 = p2bodydist X < 24
 trigger1 = p2statetype != A
 trigger1 = p2movetype != H
 
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumHelper(1050) = 0
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1050
+stateno = 1050
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumHelper(1051) = 0
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1051
+stateno = 1051
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumHelper(1052) = 0
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1052
+stateno = 1052
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumHelper(1053) = 0
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1053
+stateno = 1053
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumHelper(1054) = 0
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1054
+stateno = 1054
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumHelper(1055) = 0
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1055
+stateno = 1055
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -1, SM: Kusarigama (débil) (cadena)]
+type = Helper
+trigger1 = ProjHitTime(1000) = [0, 2]
+trigger1 = NumHelper(1056) = 0
+helpertype = normal
+name = "Kusarigama (débil)"
+ID = 1056
+stateno = 1056
+pos = 96, -136
+postype = p1
+facing = 1
+keyctrl = 0
+ownpal = 1
+ignorehitpause = 1
+
 [State -1, SM: En el aire: Puño débil (x)]
 type = ChangeState
 value = 600
 triggerall = command = "sm_x"
-trigger1 = statetype = A
-trigger1 = ctrl
-
-[State -1, SM: En el aire: Puño medio (y)]
-type = ChangeState
-value = 610
-triggerall = command = "sm_y"
 trigger1 = statetype = A
 trigger1 = ctrl
 
@@ -610,13 +676,6 @@ trigger1 = ctrl
 type = ChangeState
 value = 630
 triggerall = command = "sm_a"
-trigger1 = statetype = A
-trigger1 = ctrl
-
-[State -1, SM: En el aire: Patada media (b)]
-type = ChangeState
-value = 640
-triggerall = command = "sm_b"
 trigger1 = statetype = A
 trigger1 = ctrl
 
@@ -638,14 +697,6 @@ trigger2 = statetype != A
 trigger2 = movecontact
 trigger2 = StateNo = 400
 
-[State -1, SM: Agachado: Puño medio (y)]
-type = ChangeState
-value = 410
-triggerall = command = "sm_y"
-triggerall = command = "sm_hd"
-trigger1 = statetype = C
-trigger1 = ctrl
-
 [State -1, SM: Agachado: Puño fuerte (z)]
 type = ChangeState
 value = 420
@@ -665,14 +716,6 @@ trigger2 = statetype != A
 trigger2 = movecontact
 trigger2 = StateNo = 430
 
-[State -1, SM: Agachado: Patada media (b)]
-type = ChangeState
-value = 440
-triggerall = command = "sm_b"
-triggerall = command = "sm_hd"
-trigger1 = statetype = C
-trigger1 = ctrl
-
 [State -1, SM: Agachado: Patada fuerte (c)]
 type = ChangeState
 value = 450
@@ -685,14 +728,6 @@ trigger1 = ctrl
 type = ChangeState
 value = 250
 triggerall = command = "sm_c"
-triggerall = command != "sm_hd"
-trigger1 = statetype = S
-trigger1 = ctrl
-
-[State -1, SM: De pie: Patada media (b)]
-type = ChangeState
-value = 240
-triggerall = command = "sm_b"
 triggerall = command != "sm_hd"
 trigger1 = statetype = S
 trigger1 = ctrl
@@ -716,14 +751,6 @@ triggerall = command != "sm_hd"
 trigger1 = statetype = S
 trigger1 = ctrl
 
-[State -1, SM: De pie: Puño medio (y)]
-type = ChangeState
-value = 210
-triggerall = command = "sm_y"
-triggerall = command != "sm_hd"
-trigger1 = statetype = S
-trigger1 = ctrl
-
 [State -1, SM: De pie: Puño débil (x)]
 type = ChangeState
 value = 201
@@ -738,7 +765,6 @@ trigger2 = StateNo = 201
 
 
 [State -1, Correr]
-triggerall = 0 ; SIMPLE-MODE: off
 type = ChangeState
 value = 100
 trigger1 = command = "FF"
@@ -746,7 +772,6 @@ trigger1 = statetype = S
 trigger1 = ctrl
 
 [State -1, Salto hacia atrás]
-triggerall = 0 ; SIMPLE-MODE: off
 type = ChangeState
 value = 105
 trigger1 = command = "BB"

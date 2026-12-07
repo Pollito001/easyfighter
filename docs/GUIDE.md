@@ -82,6 +82,11 @@ boxes, sound, who it can hit.
   alternating between two).
 - If your character doesn't have some attack, untick it ("Has it").
 
+> 🎮 At the top, in **«🎮 Controls:»**, you can pick **Mortal Kombat style**: the medium attacks go away
+> (light and heavy punch and kick remain), holding **y** is **block** (← no longer blocks), holding **b + →**
+> is **run** (→ → no longer runs) and crouching + heavy punch becomes an **uppercut** that launches the
+> opponent high. Specials come out with the light or heavy button.
+
 ![Attacks](img/04_golpes_en.png)
 
 ## Step 5 · 🔥 Specials and super
@@ -94,7 +99,9 @@ boxes, sound, who it can hit.
 > 💀 **💀 Add fatality** makes a fatality: in the last round, the opponent is left dizzy instead of falling, and
 > its command finishes them. In «⚙ Settings» you pick the distance it's done from and how the opponent ends.
 > On any special, **«On hit, also»** (in «⚙ Settings») freezes them, pulls them toward you, makes them dizzy
-> or steals life.
+> or steals life. With «pulls them toward you», **«Wait before pulling»** sets how long they stay hooked (60 =
+> 1 second), and in the «Projectile» tab you can set **«The chain»** and **«The hooked tip»**: they're seen
+> linking you until they arrive.
 
 - **Data:** name, **command** (↓↘→, →↓↘, charge…, or make your own with 🎮), button, **what it does**
   (projectile, hit in place, rush, uppercut, special throw, counter…), damage and its voice.

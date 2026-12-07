@@ -39,7 +39,10 @@ Fighter Factory, but designed so that **anyone** can make a character:
   choose) finishes them: they **fall defeated, fly away, burn, freeze or get electrocuted**, with a dark stage.
   If you don't make it in time, they fall defeated as usual. The computer does it too.
 - ✨ **On hit, also:** any special can **freeze** the opponent (still and blue), **pull them toward you** (like
-  a harpoon), **leave them dizzy** or **steal life**.
+  a harpoon: they stay hooked as long as you say, with the chain in view, then you pull them in), **leave them
+  dizzy** or **steal life**.
+- 🎮 **Mortal Kombat-style controls** (in «👊 Attacks»): only light and heavy punch and kick, one button to
+  **block** and another to **run**, and crouching + heavy punch is an **uppercut** that launches the opponent high.
 - 🦘 New specials: **jumps off the screen and lands on the opponent**, and **leaves one side of the screen and
   appears on the other** to hit them from behind. New Mortal Kombat-style commands (→→↓, ←←→, ↓→←).
 - 🔗 **Combos** in the style of Street Fighter, Marvel, Guilty Gear or **Killer Instinct** (auto-doubles,
@@ -84,8 +87,9 @@ their animations, 18 attacks, a throw, 3 specials and a super), with original fr
 
 - **Kaito** (`ejemplos/Kaito`): Killer Instinct-style combos (auto-doubles, ender, combo breaker).
 - **Saya** (`ejemplos/Saya`): Street Fighter-style combos, with a more detailed drawing.
-- **Kagero** (`ejemplos/Kagero`): Mortal Kombat-style classic ninja with no supers or power bar: a chain sickle
-  that pulls the opponent in, a mist that freezes them, leaving one side of the screen, dropping from above, and
+- **Kagero** (`ejemplos/Kagero`): Mortal Kombat-style classic ninja with no supers or power bar, with MK
+  controls (block and run buttons, uppercut with ↓ + heavy punch): a chain sickle that hooks the opponent,
+  holds them for a second and pulls them in, a mist that freezes them, leaving one side of the screen, dropping from above, and
   two **fatalities** (burns or freezes them).
 
 Each one's move list is in its `LEEME.txt` (Spanish).

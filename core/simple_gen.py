@@ -117,6 +117,64 @@ PUSH = [3.0, 4.5, 6.0]
 ANIMTYPE = ["Light", "Medium", "Heavy"]
 
 
+# controles: los de siempre (6 botones) o al estilo Mortal Kombat
+CONTROLS = [("six", "Normales: 3 puños y 3 patadas, se cubre con ←, corre con → →"),
+            ("mk", "Estilo Mortal Kombat: puño y patada débil y fuerte, botón para bloquear y para correr")]
+MK_OFF_BUTTONS = ("y", "b")       # con controles MK: y = bloquear, b = correr (no hay golpes medios)
+
+
+def mk_controls(cfg):
+    return (cfg or {}).get("controls") == "mk"
+
+
+def mk_controls_states(cfg, g, al, commands, ent_off, k, tr=lambda s: s):
+    """Controles MK: y aguantado = bloquear (← ya no cubre), b aguantado + → = correr (→ → ya no corre),
+    sin salto hacia atrás con ← ←."""
+    commands += ['[Command]\nname = "sm_block"\ncommand = /y\ntime = 1\n',
+                 '[Command]\nname = "sm_runbtn"\ncommand = /b\ntime = 1\n']
+    st = al.get(cfg.get("block_state"), 760, (0,), ())
+    if st is None:
+        return
+    cfg["block_state"] = st
+    guard_s, guard_c = 130, 131             # «cubierto» de pie / agachado (último cuadro de cubrirse)
+    t = _lbl(tr("Bloquear"))
+    g.states.append("\n".join([
+        f"; {t} ({tr('botón y')})", f"[Statedef {st}]", "type = S", "movetype = I", "physics = S", "ctrl = 1",
+        "velset = 0, 0", f"anim = {guard_s}", "",
+        # se cubre de todo mientras aguanta el botón (arriba y abajo)
+        f"[State {st}, {tr('Cubre todo')}]", "type = AssertSpecial", "trigger1 = 1", "flag = autoguard",
+        "ignorehitpause = 1", "",
+        f"[State {st}, {tr('Quieto')}]", "type = VelSet", "trigger1 = 1", "x = 0", "",
+        f"[State {st}, {tr('Agachado')}]", "type = StateTypeSet", 'trigger1 = command = "holddown"',
+        "trigger1 = statetype = S", "statetype = C", "physics = C", "",
+        f"[State {st}, {tr('De pie')}]", "type = StateTypeSet", 'trigger1 = command != "holddown"',
+        "trigger1 = statetype = C", "statetype = S", "physics = S", "",
+        f"[State {st}, {tr('Pose')}]", "type = ChangeAnim", "trigger1 = statetype = C",
+        f"trigger1 = Anim != {guard_c}", f"value = {guard_c}", "",
+        f"[State {st}, {tr('Pose')} 2]", "type = ChangeAnim", "trigger1 = statetype = S",
+        f"trigger1 = Anim != {guard_s}", f"value = {guard_s}", "",
+        f"[State {st}, {tr('Suelta')}]", "type = ChangeState", 'trigger1 = command != "sm_block"',
+        "value = ifelse(statetype = C, 11, 0)", "ctrl = 1", ""]) + "\n")
+    ent_off.append("\n".join([
+        # sin el botón, aguantar ← no cubre (la computadora sí se cubre como siempre)
+        f"[State -1, SM: {tr('Bloquear solo con el botón')}]", "type = AssertSpecial", "trigger1 = AILevel = 0",
+        f"trigger1 = StateNo != {st}", "flag = nostandguard", "flag2 = nocrouchguard", "flag3 = noairguard",
+        "ignorehitpause = 1"]) + "\n")
+    ent_off.append("\n".join([
+        f"[State -1, SM: {tr('Bloquear')}]", "type = ChangeState", f"value = {st}", 'triggerall = command = "sm_block"',
+        "triggerall = AILevel = 0", "trigger1 = statetype != A", "trigger1 = ctrl", f"trigger1 = StateNo != {st}"])
+        + "\n")
+    ent_off.append("\n".join([
+        f"[State -1, SM: {tr('Correr con el botón')}]", "type = ChangeState", "value = 100",
+        'triggerall = command = "sm_runbtn"', 'triggerall = command = "holdfwd"', "trigger1 = statetype = S",
+        "trigger1 = ctrl", "trigger1 = StateNo != 100"]) + "\n")
+    ent_off.append("\n".join([
+        # → → ya no corre, y al soltar el botón deja de correr; ← ← tampoco salta hacia atrás
+        f"[State -1, SM: {tr('Correr solo con el botón')}]", "type = ChangeState", "trigger1 = StateNo = 100",
+        'trigger1 = command != "sm_runbtn"', "trigger1 = AILevel = 0", "trigger2 = StateNo = [105, 106]",
+        "value = 0", "ctrl = 1"]) + "\n")
+
+
 def normal_key(pos, button):
     return f"{pos}_{button}"
 
@@ -816,6 +874,9 @@ SPECIAL_FIELDS = [
     ("onhit_time", 'Cuánto dura (ticks)', int, 10, 600, "onhit_t",
      'Cuánto se queda congelado o mareado (60 ticks = 1 segundo).'),
     ("onhit_drain", 'Vida que te robas (%)', int, 5, 200, "onhit_d", 'Qué parte del daño te cura.'),
+    ("onhit_wait", 'Espera antes de traerlo (ticks)', int, 0, 240, "onhit_w",
+     'Cuánto se queda enganchado y aturdido antes de que lo traigas (60 ticks = 1 segundo). Si le pusiste '
+     '«La cadena» en la pestaña del proyectil, se ve la cadena uniéndolos mientras tanto.'),
     ("stomp_up", 'Fuerza del salto', float, 4, 40, "stomp", 'Qué tan rápido sube hasta salir de la pantalla.'),
     ("stomp_wait", 'Tiempo fuera de la pantalla (ticks)', int, 0, 300,
      "stomp", 'Cuánto tarda en caer después de salir por arriba.'),
@@ -885,7 +946,7 @@ def spec(sp, key):
             "beam_len": 0, "beam_grow": 10, "beam_fx": "pulse", "beam_fx_rate": 3, "beam_end": "axis",
             "beam_preset": "classic", "beam_hit_mode": "stream", "beam_hit_gap": 4, "beam_dir": "forward",
             "beam_aim": "front", "beam_count": 1, "beam_step": 70, "beam_delay": 8, "beam_drawn": "auto",
-            "helper_life": 120, "onhit": "none", "onhit_time": 90, "onhit_drain": 50,
+            "helper_life": 120, "onhit": "none", "onhit_time": 90, "onhit_drain": 50, "onhit_wait": 0,
             "stomp_up": 16.0, "stomp_wait": 30, "stomp_fall": 14.0, "stomp_aim": True,
             "wrap_speed": 12.0, "wrap_back": True,
             "fatal_range": "near", "fatal_style": "fall", "fatal_dark": True,
@@ -953,7 +1014,7 @@ def field_applies(where, sp):
             return False
         oh = spec(sp, "onhit") or "none"
         return where == "onhit" or (where == "onhit_t" and oh in ("freeze", "dizzy")) or \
-            (where == "onhit_d" and oh == "drain")
+            (where == "onhit_d" and oh == "drain") or (where == "onhit_w" and oh == "pull")
     if where == "hitting2":
         # cómo se cubre, empuje, si tumba…: el remate final no se cubre y tiene su propio final
         where = "hitting"
@@ -1155,7 +1216,10 @@ def sp_versions(sp):
         return [1]                   # el remate final: una sola versión
     vflags = list(sp.get("versions", [1, 1, 1])) + [0, 0, 0, 0]
     top = 3 if kind in ("super", "ender") else 4
-    return [i for i in range(top) if vflags[i]] or [1]
+    out = [i for i in range(top) if vflags[i]] or [1]
+    if sp.get("_mk") and 0 in out and 1 in out:
+        out.remove(1)                # controles MK: no hay botón medio (el medio sale con el débil)
+    return out
 
 
 # ---------------------------------------------------------------- el rayo (beam)
@@ -1520,6 +1584,8 @@ def rival_fx_state(kind, st, ticks, k, tr=lambda s: s):
             f"[State {st}, {tr('Se suelta')} 2]", "type = SelfState", f"trigger1 = Time >= {ticks}",
             "value = ifelse(Pos Y < -1, 5050, 0)", "ctrl = Pos Y >= -1", ""])
     if kind == "pull":
+        # ticks = cuánto espera enganchado antes de que lo traigas
+        wait, ticks = ticks, 26
         title = _lbl(tr("Arrastrado hacia ti"))
         speed = _fmt(round(12 * k, 2))
         near = round(14 * k)
@@ -1529,10 +1595,11 @@ def rival_fx_state(kind, st, ticks, k, tr=lambda s: s):
             f"[State {st}, {tr('Pose')}]", "type = ChangeAnim", "trigger1 = Time = 0", f"value = {hurt}", "",
             f"[State {st}, {tr('Quieto')}]", "type = ChangeAnim", "trigger1 = Time > 0", "value = Anim", "elem = 1",
             "ignorehitpause = 1", ""] + _rival_to_ground(st, tr) + [
-            f"[State {st}, {tr('Hacia ti')}]", "type = VelSet", "trigger1 = 1",
+            f"[State {st}, {tr('Enganchado')}]", "type = VelSet", f"trigger1 = Time < {wait}", "x = 0", "y = 0", "",
+            f"[State {st}, {tr('Hacia ti')}]", "type = VelSet", f"trigger1 = Time >= {wait}",
             f"x = ifelse(P2Dist X >= 0, {speed}, -{speed})", "y = 0", "",
             f"[State {st}, {tr('Llegó')}]", "type = ChangeState", f"trigger1 = P2BodyDist X <= {near}",
-            "trigger2 = Time >= 60", f"value = {st + 1}", "",
+            f"trigger1 = Time >= {wait}", f"trigger2 = Time >= {wait + 60}", f"value = {st + 1}", "",
             f"; {title} 2 ({tr('el rival')})", f"[Statedef {st + 1}]", "type = S", "movetype = H", "physics = S",
             "velset = 0, 0", "ctrl = 0", ""] + _rival_ko(st + 1, tr) + [
             f"[State {st + 1}, {tr('Al piso')}]", "type = PosSet", "trigger1 = Time = 0", "y = 0", "",
@@ -1771,6 +1838,60 @@ def add_fatal_guard(text, fstate, skip):
     return "\n".join(out)
 
 
+ROPE_SEGS = 6                   # cuántas veces se repite el dibujo de la cadena (hasta el rival)
+
+
+def rope_states(sp, n, lbl, px, py, k, tr, pull_state, sprites, g):
+    """«Lo trae hacia ti» con cadena: al engancharlo, la cadena (repetida) va de tu mano hasta el rival y la
+    punta queda clavada en él, hasta que llega. Devuelve (estados, entradas del -1)."""
+    rk, tk = _frames(sp.get("pull_rope") or {}), _frames(sp.get("pull_tip") or {})
+    w = 1
+    if rk:
+        a = make_action(n + 40, f"{lbl} ({tr('cadena')})", rk, (sp.get("pull_rope") or {}).get("time", 3), "loop",
+                        sprites)
+        for f in a.frames:
+            s_ = sprites.get((f.group, f.number))
+            if s_ is not None:
+                f.x = int(s_.x)                     # empieza en su borde izquierdo
+                w = max(w, s_.pixels().shape[1] - 2)
+            f.clsn1, f.clsn2 = [], []
+        g.actions.append(a)
+    if tk:
+        a = make_action(n + 41, f"{lbl} ({tr('punta enganchada')})", tk, (sp.get("pull_tip") or {}).get("time", 3),
+                        "loop", sprites)
+        for f in a.frames:
+            f.clsn1, f.clsn2 = [], []
+        g.actions.append(a)
+    # hasta dónde: de la mano al rival (un poquito antes de su centro)
+    dist = f"((EnemyNear, Pos X - Root, Pos X) * Root, facing - {px} - {round(6 * k)})"
+    gone = ["trigger1 = !NumEnemy", "trigger2 = Time > 2", f"trigger2 = EnemyNear, StateNo != {pull_state}"]
+    out, ents = [], []
+    parts = ([(i, n + 50 + i) for i in range(ROPE_SEGS)] if rk else []) + ([("tip", n + 50 + ROPE_SEGS)] if tk else [])
+    for i, st in parts:
+        tip = i == "tip"
+        if tip:
+            pos = f"{px} + {dist}, {py}"
+        else:
+            # la última se corre hacia atrás para no pasarse del rival
+            pos = f"{px} + ifelse({i * w + w} > {dist}, {dist} - {w}, {i * w}), {py}"
+        out += [f"; {lbl} ({tr('punta enganchada') if tip else tr('cadena')} {'' if tip else i + 1})",
+                f"[Statedef {st}]", "type = A", "movetype = I", "physics = N", "ctrl = 0",
+                f"anim = {n + 41 if tip else n + 40}", "velset = 0, 0", "sprpriority = 3", "",
+                f"[State {st}, {tr('Pegada a tu mano')}]", "type = BindToRoot", "trigger1 = 1", f"pos = {pos}",
+                "facing = 1", "ignorehitpause = 1", ""]
+        if not tip and i > 0:
+            out += [f"[State {st}, {tr('Más allá del rival')}]", "type = AssertSpecial",
+                    f"trigger1 = {i * w} >= {dist}", "flag = invisible", "ignorehitpause = 1", ""]
+        out += [f"[State {st}, {tr('Llegó')}]", "type = DestroySelf"] + gone + [""]
+        hid = st
+        ents.append("\n".join([
+            f"[State -1, SM: {lbl} ({tr('cadena')})]", "type = Helper", f"trigger1 = ProjHitTime({n}) = [0, 2]",
+            f"trigger1 = NumHelper({hid}) = 0", "helpertype = normal", f'name = "{lbl}"', f"ID = {hid}",
+            f"stateno = {st}", f"pos = {px}, {py}", "postype = p1", "facing = 1", "keyctrl = 0", "ownpal = 1",
+            "ignorehitpause = 1"]) + "\n")
+    return "\n".join(out), ents
+
+
 def onhit_key(sp):
     """(«freeze» / «pull» / «dizzy», ticks) del estado del rival que usa el especial, o None."""
     oh = spec(sp, "onhit") or "none"
@@ -1779,7 +1900,7 @@ def onhit_key(sp):
     if oh in ("freeze", "dizzy"):
         return (oh, max(10, int(spec(sp, "onhit_time"))))
     if oh == "pull":
-        return ("pull", 26)
+        return ("pull", max(0, int(spec(sp, "onhit_wait"))))
     return None
 
 
@@ -1834,6 +1955,9 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
     Escribe en cfg los números elegidos (para que no cambien la próxima vez)."""
     g = Gen()
     set_hurt(cfg)
+    mk = mk_controls(cfg)
+    for sp_ in cfg.get("specials", []):
+        sp_["_mk"] = mk
     al = _Alloc(taken_states, taken_actions)
     refs = reference_sprites(cfg, sprites, air)     # poses normales: la caja de golpe va en lo que pega
     voices = cfg.get("voices", {})
@@ -1917,7 +2041,15 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
                                                         f"poweradd = {[10, 18, 25][strength]}", "sprpriority = 2", ""]
         sd += _play(n, tr("Voz"), voice(["atk_light", "atk_medium", "atk_strong"][strength]))
         sd += [f"[State {n}, {tr('Golpe')}]", "type = HitDef", "trigger1 = Time = 0"]
-        if key == launcher and pos != "A":
+        if mk and key == "C_z":
+            # controles MK: agachado + puño fuerte = gancho que lo manda bien alto (se cubre de pie o agachado)
+            push = PUSH[strength] * k
+            hd_ = [x for x in hitdef(attr, dmg, 0, strength, "MA", "High", k, box)
+                   if not x.startswith(("ground.velocity", "air.velocity", "animtype"))]
+            sd += hd_ + ["animtype = Up", f"ground.velocity = {_fmt(round(-push * 0.3, 2))}, {_fmt(round(-12 * k, 2))}",
+                         f"air.velocity = {_fmt(round(-push * 0.3, 2))}, {_fmt(round(-11 * k, 2))}",
+                         "fall = 1", "air.fall = 1", "fall.recover = 0", "envshake.time = 8", ""]
+        elif key == launcher and pos != "A":
             # lanzador: lo manda bien alto y no se puede recuperar en el aire hasta que caiga
             push = PUSH[strength] * k
             hd_ = [x for x in hitdef(attr, dmg, 0, strength, guard, "High", k, box)
@@ -1939,7 +2071,7 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
     for key in NORMAL_KEYS:
         entry = cfg["normals"].get(key) or {}
         keys = _frames(entry)
-        if not keys or is_off(cfg, key):
+        if not keys or is_off(cfg, key) or (mk and key.split("_")[1] in MK_OFF_BUTTONS):
             continue
         pos, b, strength, kick, base = normal_info(key)
         n = al.get(entry.get("state"), base, (0,), (0,))
@@ -2051,6 +2183,8 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             g.actions += [reach, full]
             dmg = int(th.get("damage", 80))
             b = th.get("button", "y")
+            if mk and b in MK_OFF_BUTTONS:
+                b = {"y": "x", "b": "a"}[b]          # controles MK: y y b son bloquear y correr
             dist = round(30 * k)
             sd = [f"; {title}", f"[Statedef {n}]", "type = S", "movetype = A", "physics = S", "juggle = 0",
                   "velset = 0, 0", "ctrl = 0", f"anim = {n}", "sprpriority = 2", "",
@@ -2111,6 +2245,8 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             g.actions += [reach, full]
             dmg = int(ath.get("damage", 70))
             b = ath.get("button", "y")
+            if mk and b in MK_OFF_BUTTONS:
+                b = {"y": "x", "b": "a"}[b]
             dist = round(26 * k)
             g.states.append("\n".join([
                 f"; {title}", f"[Statedef {n}]", "type = A", "movetype = A", "physics = A", "juggle = 0", "ctrl = 0",
@@ -2264,9 +2400,12 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
         base = (3000 if super_ else (3500 if sp.get("kind") == "ender" else 1000)) + 100 * idx
         beam_ = not conv and sp.get("type") == "proj" and bool(spec(sp, "proj_beam"))
         jump_ = not conv and sp.get("type") in ("stomp", "wrap")
+        rope_ = not conv and not beam_ and sp.get("type") == "proj" and (spec(sp, "onhit") or "none") == "pull" \
+            and bool(_frames(sp.get("pull_rope") or {}) or _frames(sp.get("pull_tip") or {}))
         n = al.get(sp.get("state"), base, (0, 1, 2, 3, 10, 20, 21) + ((30, 31, 32) if beam_ else ()) +
-                   ((11, 12, 13, 14, 15, 16, 17) if jump_ else ()),
-                   (0, 5, 50, 60) + tuple(range(70, 90)) + ((30, 31, 32) + tuple(range(90, 99)) if beam_ else ()))
+                   ((11, 12, 13, 14, 15, 16, 17) if jump_ else ()) + (tuple(range(50, 50 + ROPE_SEGS + 1)) if rope_ else ()),
+                   (0, 5, 50, 60) + tuple(range(70, 90)) + ((30, 31, 32) + tuple(range(90, 99)) if beam_ else ()) +
+                   ((40, 41) if rope_ else ()))
         if n is None:
             g.problems.append(sp.get("name", "?"))
             sp["_n"] = None
@@ -2680,9 +2819,13 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             gaps = [b_ - a_ for a_, b_ in zip(starts, starts[1:])]
             if gaps:
                 after_hit = max(after_hit, max(gaps) + 6)
+        if mk and len(buttons) == 3:
+            buttons = [buttons[0], buttons[0], buttons[2]]   # controles MK: el medio sale con el débil
         for v in versions:
             ctime = cmd_time(motion, 30 if (single or motion.count(",") >= 4) else 20)
             b = f"{buttons[0]}+{buttons[1]}" if v == 3 else (buttons[v] if len(buttons) == 3 else buttons[-1])
+            if mk and v == 3:
+                b = f"{buttons[0]}+{buttons[2]}"
             commands.append(f'[Command]\nname = "{cname}_{v}"\ncommand = {motion.format(b=b)}\ntime = {ctime}\n{buf}')
         for v in versions:
             prm = special_params(sp, v, sprites, k)
@@ -2937,7 +3080,15 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             if drain and not proj and not helper and typ not in ("stomp", "wrap"):
                 sd += [f"[State {st}, {tr('Roba vida')}]", "type = LifeAdd", "trigger1 = MoveHit = 1",
                        f"value = {drain_amt}", ""]
-            elif drain and proj and beam_info is None and v == (1 if 1 in versions else versions[0]):
+            rope_ = beam_info is None and typ == "proj" and (spec(sp, "onhit") or "none") == "pull" and \
+                bool(_frames(sp.get("pull_rope") or {}) or _frames(sp.get("pull_tip") or {}))
+            if rope_ and v == (1 if 1 in versions else versions[0]) and fx_states.get(onhit_key(sp)):
+                # la cadena que lo une contigo mientras lo traes
+                rx, ry = round(prm["px"] * scale), round(prm["py"] * scale)
+                rs, rents = rope_states(sp, n, lbl, rx, ry, k, tr, fx_states[onhit_key(sp)], sprites, g)
+                g.states.append(rs)
+                ent_rep.extend(rents)
+            if drain and proj and beam_info is None and v == (1 if 1 in versions else versions[0]):
                 # el proyectil pega cuando el personaje ya hizo otra cosa: lo vigila el estado -1
                 ent_rep.append("\n".join([
                     f"[State -1, SM: {lbl} ({tr('Roba vida')})]", "type = LifeAdd",
@@ -3382,6 +3533,8 @@ def generate(cfg, sprites, k, taken_states, taken_actions, tr=lambda s: s, scale
             ent_off.append("\n".join([
                 f"[State -1, SM: {_lbl(label)} ({tr('apagado')})]", "type = ChangeState",
                 f"trigger1 = StateNo = [{states}]", f"value = {back}"] + (["ctrl = 1"] if back == "0" else [])) + "\n")
+    if mk:
+        mk_controls_states(cfg, g, al, commands, ent_off, k, tr)
     off_set = {int(x) for x in cfg.get("orig_off", [])}
     if cfg.get("classic"):
         # personaje clásico: tampoco salen los súper que el personaje ya traía, y la barra de poder se queda

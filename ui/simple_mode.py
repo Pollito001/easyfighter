@@ -1014,6 +1014,20 @@ class AttacksPage(Page):
         self.cards = {}
         self.steps = {}
         self.more_btns = {}
+        # controles: 6 botones o al estilo Mortal Kombat
+        crow = QHBoxLayout()
+        crow.addWidget(QLabel(tr('🎮 Controles:')))
+        self.controls = QComboBox()
+        for key, text in sg.CONTROLS:
+            self.controls.addItem(tr(text), key)
+        self.controls.setToolTip(tr(
+            'Estilo Mortal Kombat: solo puño y patada débil (x, a) y fuerte (z, c). El botón y (aguantado) es '
+            'bloquear y ← ya no cubre; b aguantado + → es correr y → → ya no corre (tampoco hay salto hacia atrás '
+            'con ← ←). Agachado + puño fuerte es un gancho que lanza al rival bien alto. Los especiales salen con '
+            'el botón débil o el fuerte.'))
+        self.controls.currentIndexChanged.connect(self.on_controls)
+        crow.addWidget(self.controls, 1)
+        self.lay.addLayout(crow)
         for pos, ptitle, _base in sg.POSITIONS:
             grid = self.section(tr(ptitle), cols=3)
             for i, b in enumerate(sg.BUTTONS):
@@ -1127,8 +1141,27 @@ class AttacksPage(Page):
         self.finish()
         self._binding = False
 
+    def on_controls(self, *_a):
+        if getattr(self, "_binding", False) or not self.sm.main.project:
+            return
+        key = self.controls.currentData()
+        if key == "mk":
+            self.sm.cfg["controls"] = "mk"
+        else:
+            self.sm.cfg.pop("controls", None)
+        self.show_controls()
+        self.sm.moves_changed()
+
+    def show_controls(self):
+        mk = sg.mk_controls(self.sm.cfg)
+        for key, c in self.cards.items():
+            if "_" in key and key.split("_")[1] in sg.MK_OFF_BUTTONS:
+                c.setVisible(not mk)        # sin golpes medios: y es bloquear, b es correr
+
     def bind(self, cfg):
         self._binding = True
+        self.controls.setCurrentIndex(max(0, self.controls.findData(cfg.get("controls", "six"))))
+        self.show_controls()
         for key, c in self.cards.items():
             c.bind_tick(key)
         for key, (fb, dmg) in self.boxes.items():
@@ -1588,6 +1621,28 @@ class SpecialCard(QFrame):
             br.addLayout(col, 1)
             self.beam_boxes[key] = fb
         outer.addWidget(self.beam_row)
+        # «lo trae hacia ti»: la cadena que lo une contigo mientras lo trae (opcional)
+        self.rope_row = QWidget()
+        rr = QHBoxLayout(self.rope_row)
+        rr.setContentsMargins(0, 6, 0, 0)
+        for key, title, tip, off in (
+                ("pull_rope", 'La cadena (se repite hasta el rival)', 'Opcional, para «Lo trae hacia ti»: al '
+                 'engancharlo, este dibujo se repite desde tu mano hasta el rival y se ve hasta que llega. Dibújala '
+                 'acostada hacia la derecha, empezando en el borde izquierdo.', 40),
+                ("pull_tip", 'La punta enganchada', 'Opcional: va clavada en el rival mientras lo traes (por '
+                 'ejemplo, la hoja del arpón).', 41)):
+            col = QVBoxLayout()
+            lab = title_label(tr(title))
+            lab.setToolTip(tr(tip))
+            col.addWidget(lab)
+            fb = FramesBox(sm, tr(title), base + off, default_time=3, small=True)
+            fb.optional = True
+            fb.setToolTip(tr(tip))
+            fb.bind(sp.setdefault(key, {}))
+            fb.changed.connect(sm.moves_changed)
+            col.addWidget(fb, 1)
+            rr.addLayout(col, 1)
+        outer.addWidget(self.rope_row)
         self.fill_pos()
         self.p_auto.toggled.connect(self.on_pos)
         for w in (self.p_x, self.p_y, self.p_speed):
@@ -1713,6 +1768,7 @@ class SpecialCard(QFrame):
         self.proj_title.setText(tr('El ayudante (su animación)') if helper else
                                 tr('Cuerpo del rayo (se estira)') if beam else tr('El proyectil'))
         self.beam_row.setVisible(beam)
+        self.rope_row.setVisible(typ == "proj" and not beam and (sg.spec(self.sp, "onhit") or "none") == "pull")
         vert = beam and (sg.spec(self.sp, "beam_dir") or "forward") != "forward"
         self.proj_pos_title.setText(tr('Dónde aparece') if helper else
                                     tr('Dónde cae el rayo (solo cuenta qué tan adelante)') if vert else

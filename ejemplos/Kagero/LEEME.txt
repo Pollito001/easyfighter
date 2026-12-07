@@ -2,25 +2,28 @@ Kagero — personaje de ejemplo de EasyFighter
 ==========================================================
 
 Ninja hecho completo con el modo simple del editor, al estilo de los juegos de pelea clásicos como
-Mortal Kombat: personaje clásico (sin súper, sin remates de combo y sin barra de poder), con efectos al
-pegar y remates finales. Dibujos originales, libres para usar y cambiar. Ábrelo con «🥋 Personajes de
-ejemplo» en la pantalla de inicio o en el menú Archivo.
+Mortal Kombat: personaje clásico (sin súper, sin remates de combo y sin barra de poder), con controles
+estilo MK, efectos al pegar y remates finales. Dibujos originales, libres para usar y cambiar. Ábrelo con
+«🥋 Personajes de ejemplo» en la pantalla de inicio o en el menú Archivo.
 
-Botones: x y z = puño débil, medio, fuerte · a b c = patada débil, media, fuerte
-No corre ni salta hacia atrás (como los clásicos): ← ← es para la cadena.
+Botones (controles estilo Mortal Kombat)
+  x = puño débil      z = puño fuerte
+  a = patada débil    c = patada fuerte
+  y = bloquear (aguántalo; ← ya no cubre)
+  b + → = correr (aguántalos; → → no corre y ← ← no salta hacia atrás)
+  ↓ + z = gancho: lanza al rival bien alto
 
-Especiales
-  Kusarigama (hoz con cadena) ..... ← ← → + puño    lo engancha y lo trae hacia ti
+Especiales (con el botón débil o el fuerte)
+  Kusarigama (hoz con cadena) ..... ← ← → + puño    lo engancha: queda clavado un segundo, la cadena
+                                                    los une, y luego lo trae hacia ti
   Niebla helada ................... ↓ → ← + puño    lo congela un momento
   Sombra .......................... ↓↙← + patada    sale por atrás y aparece por el otro lado
   Caída del cielo ................. ↓ ↓ + patada    salta fuera de la pantalla y le cae encima
-Agarre ............................ adelante + y (de cerca)
+Agarre ............................ → + x (de cerca)
 
 Remates finales (fatality)
   En el round que decide la pelea, el golpe que dejaría al rival sin vida lo deja mareado unos
   segundos. Entonces:
-  Llamarada ....................... → → ↓ + puño    de cerca: lo quema
-  Escarcha ........................ ← ← → + patada  a media distancia: lo congela
+  Llamarada ....................... → → ↓ + x       de cerca: lo quema
+  Escarcha ........................ ← ← → + a       a media distancia: lo congela
   Si no lo haces a tiempo, el rival cae derrotado normal.
-
-Combos al estilo Street Fighter: los golpes débiles y medios se cancelan en especiales.

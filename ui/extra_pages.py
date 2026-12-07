@@ -490,14 +490,20 @@ class FinishPage(Page):
         name = p.defs.get("Info", "displayname") or p.defs.get("Info", "name") or p.folder.name
         author = p.defs.get("Info", "author") or ""
         motions = {k: t for k, t, _c in sg.MOTIONS}
+        mk = sg.mk_controls(cfg)
         lines = [f"{name}" + (f" — {author}" if author else ""), "=" * 40, "",
+                 tr('Botones: x z = puño débil y fuerte · a c = patada débil y fuerte · y = bloquear (aguantado) '
+                    '· b + → = correr · s = Start') if mk else
                  tr('Botones: x y z = puños (débil, medio, fuerte) · a b c = patadas · s = Start'), ""]
+        mkb = {"y": "x", "b": "a"}
         sp_lines = []
         for sp in cfg.get("specials", []):
             if sp.get("type") == "converted" or not sg._frames(sp) or sg.classic_off(cfg, sp):
                 continue
             fam = dict((k, b) for k, _t, b in sg.FAMILIES).get(sp.get("family", "punch"), ["x", "y", "z"])
             btn = "/".join(fam)
+            if mk:
+                btn = "/".join([fam[0], fam[2]]) if sp.get("kind") != "fatality" else fam[0]
             m = motions.get(sp.get("motion"), str(sp.get("motion") or ""))
             m = tr(m).replace(tr('botón'), btn)
             extra = ""
@@ -514,15 +520,19 @@ class FinishPage(Page):
         other = []
         th = cfg.get("throw") or {}
         if sg._frames(th) and not sg.is_off(cfg, "throw"):
-            other.append(tr('Agarre: → + {0} (de cerca)').format(th.get("button", "y")))
+            b_ = th.get("button", "y")
+            other.append(tr('Agarre: → + {0} (de cerca)').format(mkb.get(b_, b_) if mk else b_))
         ath = cfg.get("air_throw") or {}
         if sg._frames(ath):
-            other.append(tr('Agarre en el aire: → + {0} (en el aire, cerca)').format(ath.get("button", "y")))
+            b_ = ath.get("button", "y")
+            other.append(tr('Agarre en el aire: → + {0} (en el aire, cerca)').format(mkb.get(b_, b_) if mk else b_))
         if sg.own_frames(cfg, "air_dash")[0]:
             other.append(tr('Dash en el aire: → → o ← ← (en el aire)'))
         if sg.own_frames(cfg, "taunt")[0]:
             other.append(tr('Burla: s (Start)'))
-        if not sg.is_off(cfg, "run"):
+        if mk:
+            other.append(tr('Correr: b + → (aguantados)'))
+        elif not sg.is_off(cfg, "run"):
             other.append(tr('Correr: → →'))
         if other:
             lines += [tr('Otros:')] + other + [""]
